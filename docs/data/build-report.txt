@@ -1,0 +1,446 @@
+ROM bundle made 2026-11-21 00:35; exefs/main.text sha256 8e43d3f87760b60d
+armor pieces: 5631 (ROM entries 1250; 46 with no recipe are left out)
+decorations: 242 (ROM entries 242; 0 with no recipe are left out)
+trees: 205; ladders: 204; activated skills: 326
+talisman charms: 4
+quests counted: 1172; small monsters (counted from each band's first level): 36
+made-when (Village / Hub): every material sourced 682; some materials without a source 4939; no material sourced 10
+
+-- NOT READ FROM THE GAME --
+when each Special Permit level opens: a Special Permit quest counts as a Hub quest of the first level of its rank (Low 1, High 4, G1)
+the upgrade level a piece is at: every piece counts as fully upgraded (a Deviant piece's Soul points count)
+Event quests are not counted, so a material only they give is listed below as having no source
+how likely each charm is to be found: the app orders talismans by the chance one appraisal of the best charm for them gives them
+
+-- pieces carrying Secret Arts or Talisman Boost (10) --
+Neset Helm
+Neset Mail
+Neset Gloves
+Neset Coat
+Neset Boots
+Neset Hat
+Neset Vest
+Neset Brachia
+Neset Elytra
+Neset Feet
+
+-- armor with no recipe in the bundle (46); not used --
+Takami Feather
+Hayabusa Feather
+Kakuju Feather
+Sword Saint Earring
+Barrage Earring
+Flame Earring
+Shock Earring
+Ice Earring
+Water Earring
+Comet Earring
+Kaiserin Crown
+Kaiserin Mail
+Kaiserin Arms
+Kaiserin Faulds
+Kaiserin Greaves
+Kaiserin Mask
+Kaiserin Vest
+Kaisrein Guards
+Kaiserin Coat
+Kaiserin Leggings
+Barman's Shades
+Barman's Suit
+Barman's Gloves
+Barman's Coil
+Barman's Boots
+Barman's Glasses
+Barman's Vest
+Barman's Sleeves
+Barman's Coat
+Barman's Pants
+Barmaid's Earrings
+Barmaid's Suit
+Barmaid's Gloves
+Barmaid's Skirt
+Barmaid's Boots
+Barmaid's Earring
+Barmaid's Vest
+Barmaid's Sleeves
+Barmaid's Frills
+Barmaid's Tights
+Candid Earring
+Desire Earring
+Blooming Bherna
+Verdant Kokoto
+Snowy Pokke
+Thermal Yukumo
+
+-- decorations with no recipe in the bundle (0); not used --
+
+-- gathering tables with no listed quest of their rank on that map (2); counted from the first level of the rank --
+F. Slayground Low Rank
+F. Slayground G Rank
+
+-- monsters with reward tables but no counted quest (0) --
+
+-- armor materials with no source in the bundle's quest, monster or gathering data (333); they do not hold a piece back --
+Ore Scrap+: 188 pieces
+Heavy Ore Scrap: 175 pieces
+Immunizer: 170 pieces
+Antidote: 150 pieces
+Fur Scrap+: 117 pieces
+Pokke Ticket: 94 pieces
+Bherna Ticket: 91 pieces
+Ore Scrap: 88 pieces
+Pokke Ticket G: 84 pieces
+Heavy Lao Shan Scrap: 80 pieces
+Hyper Scrap XX: 80 pieces
+Wycademy Ticket G: 80 pieces
+Heavy Fur Scrap: 79 pieces
+Wycademy Ticket: 74 pieces
+Kokoto Ticket: 72 pieces
+Trade Ticket: 68 pieces
+Yukumo Ticket: 64 pieces
+Bistro Ticket: 62 pieces
+Rathalos Scrap+: 62 pieces
+Kokoto Ticket G: 62 pieces
+S.Magala Scrap+: 61 pieces
+Great Hornfly: 60 pieces
+Bumblepumpkin: 60 pieces
+Butterfly Beetle: 60 pieces
+Heavy S.Magala Scrap: 60 pieces
+Rathian Scrap+: 58 pieces
+Yukumo Ticket G: 54 pieces
+Dosbiscus: 50 pieces
+Springnight Carp: 50 pieces
+Immaculate Ore: 50 pieces
+Hyper Scrap X: 46 pieces
+Bherna Ticket G: 45 pieces
+Privilege: 44 pieces
+Alatreon Scrap+: 41 pieces
+Toxic Kumori: 40 pieces
+Large Toxic Kumori: 40 pieces
+Heavy Rathian Scrap: 40 pieces
+Heavy Rathalos Scrap: 40 pieces
+Footbath Ticket: 36 pieces
+Bistro Ticket G: 36 pieces
+Privilege G: 35 pieces
+Hyper Scrap: 32 pieces
+Samus Coin: 32 pieces
+Armored Bream: 30 pieces
+Bnahabra Scrap+: 30 pieces
+Sinister Darkcloth: 30 pieces
+Ancient Fragment: 30 pieces
+Tigrex Scrap+: 30 pieces
+Hyper G.Magala Scrap X: 30 pieces
+Heavy Brach Scrap: 30 pieces
+Heavy K.Daora Scrap: 30 pieces
+Heavy C.Fatalis Scrap: 30 pieces
+Pristine Ore: 30 pieces
+Guardfish: 30 pieces
+Bone Scrap+: 28 pieces
+Kushala Daora Scrap+: 28 pieces
+Ancient Potion: 22 pieces
+Akantor Scrap+: 21 pieces
+Heavy Akantor Scrap: 21 pieces
+Heavy Alatreon Scrap: 21 pieces
+Bnahabra Scrap: 20 pieces
+Sinister Cloth: 20 pieces
+Gammoth Scrap: 20 pieces
+Shagaru Magala Scrap: 20 pieces
+Hermitaur Scrap+: 20 pieces
+Hyper Scrap+: 20 pieces
+Lavasioth Scrap+: 20 pieces
+Shogun Scrap+: 20 pieces
+Para S Lv2: 20 pieces
+Nakarkos Scrap+: 20 pieces
+Husk Scrap+: 20 pieces
+Hyper Rathalos Scrap: 20 pieces
+Zinogre Scrap+: 20 pieces
+Gammoth Scrap+: 20 pieces
+Gore Magala Scrap+: 20 pieces
+Kirin Scrap+: 20 pieces
+Brach Scrap+: 20 pieces
+Rajang Scrap+: 20 pieces
+Deviljho Scrap+: 20 pieces
+Alchemy Fireball: 20 pieces
+Chameleos Scrap+: 20 pieces
+Teostra Scrap+: 20 pieces
+P.Thunder S Lv2: 20 pieces
+Amatsu Scrap+: 20 pieces
+Pirate Ticket J: 20 pieces
+Diablos Scrap+: 20 pieces
+Heavy Cephalos Scrap: 20 pieces
+Heavy Hermitaur Scrap: 20 pieces
+Sinister Gloomcloth: 20 pieces
+Lethal Kumori: 20 pieces
+Heavy Congalala Scrap: 20 pieces
+Heavy Blangonga Scrap: 20 pieces
+Heavy Shogun Scrap: 20 pieces
+Mythical Fragment: 20 pieces
+Heavy Lavasioth Scrap: 20 pieces
+Heavy Zinogre Scrap: 20 pieces
+Heavy Gammoth Scrap: 20 pieces
+Heavy G.Magala Scrap: 20 pieces
+Heavy Kirin Scrap: 20 pieces
+Poison Smoke S: 20 pieces
+Hyper Rathalos Scrap X: 20 pieces
+Heavy Tigrex Scrap: 20 pieces
+Heavy Rajang Scrap: 20 pieces
+Heavy Deviljho Scrap: 20 pieces
+Heavy Chameleos Scrap: 20 pieces
+Heavy Teostra Scrap: 20 pieces
+Heavy Narkakos Scrap: 20 pieces
+Heavy Chaotic Scrap: 20 pieces
+Heavy Amatsu Scrap: 20 pieces
+Heavy Husk Scrap: 20 pieces
+Heavy O.Fatalis Scrap: 20 pieces
+EX Lao-Shan Ticket S: 20 pieces
+Blangonga Scrap+: 18 pieces
+Heavy Bone Scrap: 18 pieces
+Khezu Scrap: 16 pieces
+Gourmet Voucher: 16 pieces
+Rusted Fragment: 16 pieces
+Arena Ticket: 16 pieces
+Goddess's Embrace: 16 pieces
+Palico Ticket: 15 pieces
+Great Jaggi Scrap+: 15 pieces
+Hvy Great Jaggi Scrap: 15 pieces
+Bone Scrap: 14 pieces
+Great Jaggi Scrap: 14 pieces
+Genprey Scrap: 14 pieces
+Bindshroom: 14 pieces
+Heavy Rhenoplos Scrap: 14 pieces
+Heavy Velociprey Scrap: 14 pieces
+Chaos Mushroom: 12 pieces
+Kushala Daora Scrap: 12 pieces
+Heavy Maccao Scrap: 12 pieces
+Mega Armorskin: 12 pieces
+Golden Silk: 12 pieces
+Yian Garuga Scrap: 11 pieces
+Yian Garuga Scrap+: 11 pieces
+Hvy Yian Garuga Scrap: 11 pieces
+Book of Combos 1: 10 pieces
+Lagombi Scrap: 10 pieces
+Gypceros Scrap: 10 pieces
+Tetsucabra Scrap: 10 pieces
+Volvidon Scrap: 10 pieces
+Royal Ludroth Scrap: 10 pieces
+Malfestio Scrap: 10 pieces
+Rathian Scrap: 10 pieces
+Nibelsnarf Scrap: 10 pieces
+Shogun Scrap: 10 pieces
+Najarala Scrap: 10 pieces
+Nargacuga Scrap: 10 pieces
+Uragaan Scrap: 10 pieces
+Rathalos Scrap: 10 pieces
+Lagiacrus Scrap: 10 pieces
+Zinogre Scrap: 10 pieces
+Mizutsune Scrap: 10 pieces
+Astalos Scrap: 10 pieces
+Glavenus Scrap: 10 pieces
+Gore Magala Scrap: 10 pieces
+Seregios Scrap: 10 pieces
+Tigrex Scrap: 10 pieces
+Kirin Scrap: 10 pieces
+Brach Scrap: 10 pieces
+Chameleos Scrap: 10 pieces
+Teostra Scrap: 10 pieces
+Husk Scrap: 10 pieces
+Blackbelt Ticket: 10 pieces
+Wood Scrap+: 10 pieces
+Book of Combos 2: 10 pieces
+Book of Combos 3: 10 pieces
+Arzuros Scrap+: 10 pieces
+Yian Kut-Ku Scrap+: 10 pieces
+Gypceros Scrap+: 10 pieces
+Pitfall Trap: 10 pieces
+Hyper Gypceros Scrap: 10 pieces
+Tetsucabra Scrap+: 10 pieces
+Thunder S Lv1: 10 pieces
+Hyper Hermitaur Scrap: 10 pieces
+Para S Lv1: 10 pieces
+Hyper R.Ludroth Scrap: 10 pieces
+Zamtrios Scrap+: 10 pieces
+Khezu Scrap+: 10 pieces
+Flaming S Lv2: 10 pieces
+Hyper Khezu Scrap: 10 pieces
+P.Thunder S Lv1: 10 pieces
+Hyper Rathian Scrap: 10 pieces
+Nibelsnarf Scrap+: 10 pieces
+Hyper Shogun Scrap: 10 pieces
+Najarala Scrap+: 10 pieces
+Nargacuga Scrap+: 10 pieces
+Expert Ticket: 10 pieces
+Shrapnel S: 10 pieces
+Lagiacrus Scrap+: 10 pieces
+Recover S Lv1: 10 pieces
+Hyper Lagiacrus Scrap: 10 pieces
+Mizutsune Scrap+: 10 pieces
+Astalos Scrap+: 10 pieces
+Glavenus Scrap+: 10 pieces
+Agnaktor Scrap+: 10 pieces
+Alchemy Coating: 10 pieces
+Hyper G.Magala Scrap: 10 pieces
+Seregios Scrap+: 10 pieces
+Reverse Ambrosia: 10 pieces
+Hyper Tigrex Scrap: 10 pieces
+EX Daora Ticket: 10 pieces
+Armor Flute: 10 pieces
+EX Chameleos Ticket: 10 pieces
+EX Teostra Ticket: 10 pieces
+EX S.Rathalos Ticket: 10 pieces
+Dazzling S: 10 pieces
+EX G.Rathian Ticket: 10 pieces
+Hyper Deviljho Scrap: 10 pieces
+Ukanlos Scrap+: 10 pieces
+Irregular Scrap: 10 pieces
+Redhelm Scrap: 10 pieces
+Snowbaron Scrap: 10 pieces
+Stonefist Scrap: 10 pieces
+Dreadqueen Scrap: 10 pieces
+Drilltusk Scrap: 10 pieces
+Silverwind Scrap: 10 pieces
+Crystalbeard Scrap: 10 pieces
+Deadeye Scrap: 10 pieces
+Dreadking Scrap: 10 pieces
+Thunderlord Scrap: 10 pieces
+Grimclaw Scrap: 10 pieces
+Hellblade Scrap: 10 pieces
+Pluto Stardust: 10 pieces
+Uniqlo Coin S: 10 pieces
+Triforce: 10 pieces
+Barroth Scrap+: 10 pieces
+Nerscylla Scrap+: 10 pieces
+Barioth Scrap+: 10 pieces
+Gravios Scrap+: 10 pieces
+Valstrax Scrap+: 10 pieces
+Heavy Wood Scrap: 10 pieces
+Heavy Yian Kut-Ku Scrap: 10 pieces
+Hvy Kecha Wacha Scrap: 10 pieces
+Heavy Gypceros Scrap: 10 pieces
+Heavy Tetsucabra Scrap: 10 pieces
+Heavy Volvidon Scrap: 10 pieces
+Heavy Barroth Scrap: 10 pieces
+Heavy Basarios Scrap: 10 pieces
+Heavy Malfestio Scrap: 10 pieces
+Heavy Zamtrios Scrap: 10 pieces
+Heavy Khezu Scrap: 10 pieces
+Heavy Nibelsnarf Scrap: 10 pieces
+Heavy Najarala Scrap: 10 pieces
+Heavy Nargacuga Scrap: 10 pieces
+Shock Trap: 10 pieces
+Hyper Gypceros Scrap X: 10 pieces
+Freeze S Lv1: 10 pieces
+Hypr Hermitaur Scrap X: 10 pieces
+Hyper R.Ludroth Scrap X: 10 pieces
+Elite Irregular Scrap: 10 pieces
+Water S Lv2: 10 pieces
+Hyper Khezu Scrap X: 10 pieces
+Sleep S Lv1: 10 pieces
+Hyper Shogun Scrap X: 10 pieces
+Hyper Rathian Scrap X: 10 pieces
+Heavy Uragaan Scrap: 10 pieces
+Heavy Barioth Scrap: 10 pieces
+Heavy S.Queen Scrap: 10 pieces
+Heavy Mizutsune Scrap: 10 pieces
+Heavy Astalos Scrap: 10 pieces
+Heavy Glavenus Scrap: 10 pieces
+Paint S: 10 pieces
+Hyper Lagiacrus Scrap X: 10 pieces
+Alchemy Booster: 10 pieces
+Heavy Agnaktor Scrap: 10 pieces
+Heavy Seregios Scrap: 10 pieces
+Heavy Duram Scrap: 10 pieces
+Alchemy Food: 10 pieces
+Hyper Tigrex Scrap X: 10 pieces
+Heavy Diablos Scrap: 10 pieces
+Hyper Diablos Scrap X: 10 pieces
+Heavy Valstrax Scrap: 10 pieces
+Heavy Ukanlos Scrap: 10 pieces
+Heavy Ahtal-Ka Scrap: 10 pieces
+EX C.Fatalis Ticket: 10 pieces
+EX Old Fatalis Ticket: 10 pieces
+Expert Ticket G: 10 pieces
+Hyper Deviljho Scrap X: 10 pieces
+Elite Rustrazor Scrap: 10 pieces
+Elite Nightcloak Scrap: 10 pieces
+Elite Soulseer Scrap: 10 pieces
+Elite Boltreaver Scrap: 10 pieces
+Elite Elderfrost Scrap: 10 pieces
+Elite Bloodbath Scrap: 10 pieces
+P.Freeze S Lv1: 10 pieces
+Book of Combos 4: 10 pieces
+Book of Combos 5: 10 pieces
+Soaratorium Ticket: 10 pieces
+Heavy Fatalis Scrap: 10 pieces
+Zaruba Fragment: 10 pieces
+Sealing Shield: 10 pieces
+Zelda Ticket G: 10 pieces
+Option: 10 pieces
+Cephalos Scrap: 8 pieces
+Blangonga Scrap: 8 pieces
+Speartuna: 8 pieces
+Slagtoth Scrap+: 8 pieces
+Rhenoplos Scrap+: 8 pieces
+Cephalos Scrap+: 8 pieces
+Royal Ludroth Scrap+: 8 pieces
+Plesioth Scrap+: 8 pieces
+Seltas Queen Scrap+: 8 pieces
+Heavy Plesioth Scrap: 8 pieces
+Evidence: 8 pieces
+Fan Club Application: 8 pieces
+Crows Coin: 8 pieces
+Mega Demondrug: 8 pieces
+Gypceros Coin: 6 pieces
+Plesioth Coin: 6 pieces
+Tetsucabra Coin: 6 pieces
+Lifepowder: 6 pieces
+Garuga Coin: 6 pieces
+Wood Scrap: 5 pieces
+Fan Club Invite: 5 pieces
+Adamant Pill: 4 pieces
+Palico Ticket G: 4 pieces
+Congalala Coin: 4 pieces
+Spicy Mushroom: 4 pieces
+Voucher: 4 pieces
+Club Promotion: 4 pieces
+Airship Ticket: 4 pieces
+Kecha Coin: 4 pieces
+Uragaan Coin: 4 pieces
+Frozen Berry: 4 pieces
+Gourmet Fish: 2 pieces
+Energy Drink: 2 pieces
+Ushio Coin: 2 pieces
+Hot Meat: 2 pieces
+Khezu Coin: 2 pieces
+Chilled Meat: 2 pieces
+Najarala Coin: 2 pieces
+Drome Coin: 1 pieces
+
+-- decoration materials with no such source (27); they do not hold a decoration back --
+Palico Ticket: 5 recipes
+Great Hornfly: 2 recipes
+Bumblepumpkin: 2 recipes
+Mega Demondrug: 1 recipes
+Mega Armorskin: 1 recipes
+Armored Bream: 1 recipes
+Toxic Kumori: 1 recipes
+Large Toxic Kumori: 1 recipes
+Sinister Cloth: 1 recipes
+Sinister Darkcloth: 1 recipes
+Legend Ticket: 1 recipes
+Expert Ticket G: 1 recipes
+Mega Dash Juice: 1 recipes
+Butterfly Beetle: 1 recipes
+Barrel Bomb L+: 1 recipes
+Binoculars: 1 recipes
+Ancient Potion: 1 recipes
+Lifepowder: 1 recipes
+Well-done Steak: 1 recipes
+Book of Combos 1: 1 recipes
+Shock Trap: 1 recipes
+Bherna Ticket: 1 recipes
+Kokoto Ticket: 1 recipes
+Pokke Ticket: 1 recipes
+Yukumo Ticket: 1 recipes
+Soaratorium Ticket: 1 recipes
+Pub Ticket: 1 recipes
+
