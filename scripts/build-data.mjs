@@ -104,6 +104,7 @@ const CLASS = { Both: 0, Blademaster: 1, Gunner: 2 };
 const GENDER = { Both: 0, Male: 1, Female: 2 };
 const armor = { head: {}, chest: {}, arms: {}, waist: {}, legs: {} };
 const pieceMats = new Map();
+const pieceRecipe = new Map(); // piece -> [[material, quantity], ...]
 const noRecipe = [];
 let nPieces = 0;
 const SLOT = { Head: "head", Chest: "chest", Arms: "arms", Waist: "waist", Legs: "legs" };
@@ -115,9 +116,12 @@ for (const e of romArmor) for (const p of e.pieces) {
   const name = norm(p.name);
   if (!name) { report.push(`skipped (no name): ${tag}`); continue; }
   if (armor[slot][id]) { errors.push(`${tag}: twice`); continue; }
-  // A piece with no recipe in the bundle cannot be made at the smithy; it is
-  // left out (and listed in the report).
-  if (!p.create || !p.create.length) { noRecipe.push(name); continue; }
+  // A piece with no recipe in the bundle cannot be made at the smithy: the
+  // game gives it to the hunter another way. It is searched like any other
+  // piece, at every quest level (the bundle does not say when it is given),
+  // and the page shows its materials as N/A. They are listed in the report.
+  const create = p.create || [];
+  if (!create.length) noRecipe.push(name);
   const sk = [];
   let torso = false;
   for (const [tn, pts] of p.skills) {
@@ -140,7 +144,8 @@ for (const e of romArmor) for (const p of e.pieces) {
     n: name, r: e.rarity, c: CLASS[e.class], g: GENDER[e.gender], s: p.slots,
     sk, ...(torso ? { t: 1 } : {}), res: e.res, d: [d[0], d[d.length - 1]],
   };
-  pieceMats.set(armor[slot][id], p.create.map(m => m[0]));
+  pieceMats.set(armor[slot][id], create.map(m => m[0]));
+  pieceRecipe.set(armor[slot][id], create);
   nPieces++;
 }
 
@@ -213,11 +218,35 @@ CHARMS.forEach((cn, k) => {
   talismans.charms.push({ n: cn, s1: rows(romTalismans.skill[2 * k], true), c2, s2, slots });
 });
 
+// ---- materials --------------------------------------------------------
+// What each piece is made from at the smithy: materials[part][id] is a flat
+// list of item index, quantity, item index, quantity ...; items[] holds the
+// names. The page shows it on a result; the search does not read it.
+const materials = { items: [] };
+{
+  const idx = new Map();
+  for (const slot of Object.keys(armor)) {
+    materials[slot] = {};
+    for (const [id, a] of Object.entries(armor[slot])) {
+      const rec = pieceRecipe.get(a);
+      if (!rec || !rec.length) continue;
+      const flat = [];
+      for (const [n, q] of rec) {
+        const name = norm(n);
+        if (!name || !(q > 0)) errors.push(`${a.n}: material ${n} x${q}`);
+        if (!idx.has(name)) { idx.set(name, materials.items.length); materials.items.push(name); }
+        flat.push(idx.get(name), q);
+      }
+      materials[slot][id] = flat;
+    }
+  }
+}
+
 // ---- report and output ------------------------------------------------
 const hash = Object.entries(manifest.rom)[0];
 report.unshift(
   `ROM bundle made ${manifest.made}; ${hash[0]} ${String(hash[1]).slice(0, 16)}`,
-  `armor pieces: ${nPieces} (ROM entries ${romArmor.length}; ${noRecipe.length} with no recipe are left out)`,
+  `armor pieces: ${nPieces} (ROM entries ${romArmor.length}; ${noRecipe.length} with no recipe: searched at every level, materials N/A)`,
   `decorations: ${Object.keys(decos).length} (ROM entries ${romDecos.length}; ${noDeco.length} with no recipe are left out)`,
   `trees: ${Object.keys(skills.trees).length}; ladders: ${Object.keys(skills.active).length}; activated skills: ${Object.keys(skills.names).length}`,
   `talisman charms: ${talismans.charms.length}`,
@@ -233,7 +262,7 @@ report.unshift(
   `-- pieces carrying Secret Arts or Talisman Boost (${special.size}) --`,
   ...special,
   "",
-  `-- armor with no recipe in the bundle (${noRecipe.length}); not used --`,
+  `-- armor with no recipe in the bundle (${noRecipe.length}); searched at every quest level --`,
   ...noRecipe,
   "",
   `-- decorations with no recipe in the bundle (${noDeco.length}); not used --`,
@@ -262,6 +291,7 @@ const emit = (file, name, obj) =>
 emit("skills.js", "SS_SKILLS", skills);
 emit("armor.js", "SS_ARMOR", armor);
 emit("decos.js", "SS_DECOS", decos);
+emit("materials.js", "SS_MATERIALS", materials);
 emit("talismans.js", "SS_TALISMAN_RULES", talismans);
 writeFileSync(join(OUT, "build-report.txt"), report.join("\n") + "\n");
 console.log(report.slice(0, 7).join("\n"));

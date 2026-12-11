@@ -1,10 +1,10 @@
 ROM bundle made 2026-11-21 00:35; exefs/main.text sha256 8e43d3f87760b60d
-armor pieces: 5631 (ROM entries 1250; 46 with no recipe are left out)
+armor pieces: 5677 (ROM entries 1250; 46 with no recipe: searched at every level, materials N/A)
 decorations: 242 (ROM entries 242; 0 with no recipe are left out)
 trees: 205; ladders: 204; activated skills: 326
 talisman charms: 4
 quests counted: 1172; small monsters (counted from each band's first level): 36
-made-when (Village / Hub): every material sourced 682; some materials without a source 4939; no material sourced 10
+made-when (Village / Hub): every material sourced 682; some materials without a source 4939; no material sourced 56
 
 -- NOT READ FROM THE GAME --
 when each Special Permit level opens: a Special Permit quest counts as a Hub quest of the first level of its rank (Low 1, High 4, G1)
@@ -24,7 +24,7 @@ Neset Brachia
 Neset Elytra
 Neset Feet
 
--- armor with no recipe in the bundle (46); not used --
+-- armor with no recipe in the bundle (46); searched at every quest level --
 Takami Feather
 Hayabusa Feather
 Kakuju Feather

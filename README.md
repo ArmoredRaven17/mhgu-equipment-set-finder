@@ -64,7 +64,7 @@ Plain JavaScript, no build step, served from `docs/`.
   that file and in the build report. A Special Permit quest counts from the first Hub level of its rank; Event,
   Arena and Training quests are not counted. Materials with no source there (scraps, tickets, shop and trade items)
   do not hold a piece back.
-- Armor with no recipe in the ROM bundle is left out (46 pieces).
+- Armor with no recipe in the ROM bundle (46 pieces) is given to the hunter another way: it is searched at every quest level and its materials show as N/A.
 - Every piece is taken fully upgraded: the Soul and Soul X points of Deviant armor, which the game counts only from
   an upgrade level, are always counted.
 - A Soul skill is listed under its own name; the skills it is made of are not listed with it.
