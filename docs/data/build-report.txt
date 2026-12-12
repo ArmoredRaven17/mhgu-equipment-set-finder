@@ -12,6 +12,12 @@ the upgrade level a piece is at: every piece counts as fully upgraded (a Deviant
 Event quests are not counted, so a material only they give is listed below as having no source
 how likely each charm is to be found: the app orders talismans by the chance one appraisal of the best charm for them gives them
 
+-- the first level each charm is found at on one track alone (- = not on that track alone) --
+Mystery Charm: Village 3, Hub 1
+Shining Charm: Village 5, Hub 1
+Timeworn Charm: Village 6, Hub 4
+Enduring Charm: Village 10, Hub G1
+
 -- pieces carrying Secret Arts or Talisman Boost (10) --
 Neset Helm
 Neset Mail
@@ -77,6 +83,15 @@ Thermal Yukumo
 -- gathering tables with no listed quest of their rank on that map (2); counted from the first level of the rank --
 F. Slayground Low Rank
 F. Slayground G Rank
+
+-- secret areas no quest of that rank can start in (7); not counted --
+J. Frontier Area 8 Low Rank
+A. Ridge Area 9 Low Rank
+M. Peaks Area 3 Low Rank
+Dunes Area 11 Low Rank
+D. Island Area 7 Low Rank
+Marshlands Area 10 Low Rank
+Volcano Area 11 Low Rank
 
 -- monsters with reward tables but no counted quest (0) --
 

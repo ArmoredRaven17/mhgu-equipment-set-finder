@@ -17,6 +17,9 @@
 //            which the notes show gives the game's row every time.
 //   slots    row `score` of the charm's 21 rows: the chances in 100 of
 //            0, 1, 2 and 3 slots.
+//   a        the charm's made-when string (build-data.mjs): the quest levels
+//            it can be got at. A talisman is searched once a charm that can
+//            turn into it is available.
 // A melded charm rolls the same way without the coin (the plus side only),
 // so every melded talisman is also one an appraisal can give.
 // The rules (data/talismans.js) are SS_TALISMAN_RULES; make() turns a set of
@@ -29,10 +32,13 @@
 //                that talisman — worked out straight from the rules. A
 //                record carries the charms that can give it as `ch`; the
 //                checker (engine.js) passes a talisman only if `ch` is not
-//                empty.
+//                empty. It also carries cw (the chance per charm), ca (the
+//                made-when string of each charm) and a, its own made-when
+//                string: available where any charm that can give it is.
 //   groups(...)  for the solver: every kind of talisman that touches the
 //                wanted trees, enumerated the other way round (from the
-//                rows out). scripts/test-engine.mjs holds the two to each
+//                rows out), from the charms the caller says are available
+//                alone. scripts/test-engine.mjs holds the two to each
 //                other and to a plain simulation.
 (function (g) {
   "use strict";
@@ -121,7 +127,12 @@
 
     // ---- records ----------------------------------------------------------
     const cache = new Map();
-    const A0 = "0".repeat(11); // made at any quest level
+    // A talisman is available where any charm that can give it is: the
+    // lesser digit at each Village level. NEVER: at no quest level.
+    const levels = charms.map(c => c.a);
+    const NEVER = "c".repeat(11);
+    const either = (x, y) => Array.from(x, (c, i) => (parseInt(c, 13) <= parseInt(y[i], 13) ? c : y[i])).join("");
+    const levelOf = ch => ch.reduce((a, w, k) => (w > 0 ? either(a, levels[k]) : a), NEVER);
     function record(id) {
       let rec = cache.get(id);
       if (rec !== undefined) return rec || undefined;
@@ -137,8 +148,9 @@
         const ch = standIn ? totals.map(t => t[slots]) : chances(sk, slots);
         rec = {
           n: standIn ? "Any Talisman" : "Talisman" + (shown.length ? ": " + shown.map(([t, p]) => `${skills.trees[t]} ${p > 0 ? "+" : ""}${p}`).join(", ") : ""),
-          r: 0, c: 0, g: 0, s: slots, sk, res: [0, 0, 0, 0, 0], d: [0, 0], a: A0, v: 0, h: 0,
+          r: 0, c: 0, g: 0, s: slots, sk, res: [0, 0, 0, 0, 0], d: [0, 0], a: levelOf(ch), v: 0, h: 0,
           ch: charms.map((c, k) => (ch[k] > 0 ? c.n : null)).filter(Boolean), // the charms that can give it
+          cw: ch, ca: levels,                                                // the chance per charm; each charm's made-when string
           w: Math.max(0, ...ch),                                             // the best one's chance per appraisal
         };
       }
@@ -181,12 +193,13 @@
     // talisman (the tests' made-up ones) list them all, so nothing a charm
     // can give is out of the solver's reach there.
     const LIST_ALL = 4000;
-    let totals = null, plain = null;
+    let totals = null, perCharm = null;
+    const plains = new Map();
     function ready() {
       if (totals) return;
       totals = charms.map(() => [0, 0, 0, 0]);
+      perCharm = [];
       const small = lists.reduce((n, L) => n + L.one.length * (L.two.length + 1), 0) <= LIST_ALL;
-      const best = [new Map(), new Map(), new Map(), new Map()];
       for (let k = 0; k < K; k++) {
         const per = [new Map(), new Map(), new Map(), new Map()];
         each(k, (sk, row, pr) => {
@@ -198,12 +211,26 @@
             if (sk.length === 1 || small) { const id = pack(sk, s); per[s].set(id, (per[s].get(id) || 0) + w); }
           }
         });
-        for (let s = 0; s < 4; s++) for (const [id, w] of per[s]) if (w > (best[s].get(id) || 0)) best[s].set(id, w);
+        perCharm.push(per);
+      }
+    }
+    // The same lists for the charms that are available (open[k]): each
+    // talisman with the chance of the best of those charms.
+    function plainOf(open) {
+      const key = open.map(x => (x ? 1 : 0)).join("");
+      let plain = plains.get(key);
+      if (plain) return plain;
+      const best = [new Map(), new Map(), new Map(), new Map()];
+      for (let k = 0; k < K; k++) {
+        if (!open[k]) continue;
+        for (let s = 0; s < 4; s++) for (const [id, w] of perCharm[k][s]) if (w > (best[s].get(id) || 0)) best[s].set(id, w);
       }
       // one skill before two, no minus points before some, then the likeliest
       const rank = sk => (sk.length > 1 ? 2 : 0) + (sk.some(x => x[1] < 0) ? 1 : 0);
       plain = best.map(m => [...m].map(([id, w]) => { const sk = unpack(id).sk; return { id, ts: sk.map(x => x[0]), rank: rank(sk), w }; })
         .sort((x, y) => (x.rank - y.rank) || (y.w - x.w) || (x.id - y.id)));
+      plains.set(key, plain);
+      return plain;
     }
 
     // groups(wantTrees, keep): for the solver. wantTrees: the wanted tree
@@ -217,8 +244,14 @@
     // mode: "slots" only the stand-ins for any talisman with 1, 2 or 3
     // slots; "one" those and talismans with a single skill; "two" (or none
     // given) every talisman.
-    function groups(wantTrees, keep, cap, mode) {
+    // open: per charm, whether it can be got at the query's quest levels
+    // (none given: every charm). Only those charms give talismans here, and
+    // only their chances are counted.
+    function groups(wantTrees, keep, cap, mode, open) {
       ready();
+      if (!open) open = charms.map(() => true);
+      const plain = plainOf(open);
+      const bestOf = wk => { let w = 0; for (let k = 0; k < K; k++) if (open[k] && wk[k] > w) w = wk[k]; return w; };
       const W = wantTrees.length;
       const index = new Map(wantTrees.map((t, i) => [t, i]));
       const map = new Map(); // key -> { v, slots, wk: [per charm], simple: Map(id -> [per charm]), fill: [] }
@@ -270,6 +303,7 @@
         }
       };
       for (let k = 0; k < K; k++) {
+        if (!open[k]) continue;
         const L = lists[k];
         // The second pick, sorted out for this query: what leaves no second
         // skill; the wanted rows; the others (fillers) merged by score share
@@ -335,14 +369,14 @@
       const out = [];
       const single = mode === "one";
       for (let s = 1; s < 4; s++) {
-        const w = Math.max(...totals.map(t => t[s])), id = pack([], s);
+        const w = bestOf(totals.map(t => t[s])), id = pack([], s);
         if (w > 0 && (!keep || keep(id))) out.push({ v: new Array(W).fill(0), slots: s, w, members: [id] });
       }
       if (mode !== "slots") for (const grp of map.values()) {
-        let simple = [...grp.simple].map(([id, wk]) => ({ id, w: Math.max(...wk) })).sort((x, y) => (y.w - x.w) || (x.id - y.id));
+        let simple = [...grp.simple].map(([id, wk]) => ({ id, w: bestOf(wk) })).sort((x, y) => (y.w - x.w) || (x.id - y.id));
         if (single) simple = simple.filter(e => unpack(e.id).sk.length === 1);
         const members = (single ? simple : simple.concat(grp.fill)).map(e => e.id).filter(id => !keep || keep(id)).slice(0, cap);
-        if (members.length) out.push({ v: grp.v, slots: grp.slots, w: single ? simple[0].w : Math.max(...grp.wk), members });
+        if (members.length) out.push({ v: grp.v, slots: grp.slots, w: single ? simple[0].w : bestOf(grp.wk), members });
       }
       if (mode !== "slots") for (let s = 0; s < 4; s++) {
         const members = [];
@@ -353,7 +387,7 @@
           if (members.length >= cap) break;
         }
         let w = 0;
-        for (let k = 0; k < K; k++) w = Math.max(w, totals[k][s] - touched[k][s]);
+        for (let k = 0; k < K; k++) if (open[k]) w = Math.max(w, totals[k][s] - touched[k][s]);
         if (members.length) out.push({ v: new Array(W).fill(0), slots: s, w, members });
       }
       out.sort((x, y) => (y.w - x.w) || (x.members[0] - y.members[0]));
@@ -367,7 +401,7 @@
       const r = range[t] || (range[t] = [min, max]);
       r[0] = Math.min(r[0], min); r[1] = Math.max(r[1], max);
     }
-    return { table, record, chances, groups, each, pack, unpack, range, charms: charms.map(c => c.n) };
+    return { table, record, chances, groups, each, pack, unpack, range, charms: charms.map(c => c.n), levels };
   }
 
   g.SSTalisman = { make };

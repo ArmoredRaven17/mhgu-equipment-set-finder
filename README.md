@@ -36,7 +36,13 @@ search may use:
 - **2-Skill** every talisman;
 - **User** only the talismans you enter (the Talismans button), whatever they are.
 
-Slotted, 1-Skill and 2-Skill use only talismans a charm can give. Each armor combination is listed once, with the
+Slotted, 1-Skill and 2-Skill use only talismans a charm can give, and only the charms that can be got at the chosen
+quest levels: Mystery Charm from Village 3 stars or Hub 1 star, Shining Charm from Village 5 stars or Hub 1 star,
+Timeworn Charm from Village 6 stars or Hub 4 stars, Enduring Charm from Village 10 stars or G1 (worked out by
+`scripts/ranks.mjs` like a material: a map's secret area counts only for quests that can start in it, which no Low
+Rank quest can; the build
+fails if a charm has no source). Your own talismans (User, or a pinned one) are used at any level.
+Each armor combination is listed once, with the
 likeliest kind of talisman that completes it, or with none when none is needed. Pin a talisman (Pin a piece,
 Talisman) to search with your own.
 
@@ -68,7 +74,8 @@ Plain JavaScript, no build step, served from `docs/`.
 - Every piece is taken fully upgraded: the Soul and Soul X points of Deviant armor, which the game counts only from
   an upgrade level, are always counted.
 - A Soul skill is listed under its own name; the skills it is made of are not listed with it.
-- "Likeliest" is the chance one appraisal of the best charm for a kind of talisman gives one of that kind. How
+- "Likeliest" is the chance one appraisal of the best charm for a kind of talisman gives one of that kind, among
+  the charms of the chosen quest levels. How
   often each charm is found, and the Melding Pot, are not counted.
 - Talismans offered for their slots alone are ones with a single skill; with negative skills hidden, a set that
   only some other talisman's spare points would clear is not looked for.

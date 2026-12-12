@@ -403,6 +403,10 @@
   // groups come likeliest first (after "no talisman"). A group keeps its
   // first TAL_MEMBERS members: those with no other skill, then no minus
   // points, then the likeliest. A pinned talisman is the hunter's own.
+  // Only the charms that can be got at the query's quest levels give
+  // talismans (data.talismans.levels: each charm's made-when string), and
+  // "likeliest" counts those charms alone. The hunter's own talismans are
+  // theirs whatever the level.
   const TAL_MEMBERS = 30;
   function talismanGroups(ctx) {
     const q = ctx.query, T = ctx.data.armor.talisman || {};
@@ -428,7 +432,8 @@
       }
       return [none, ...map.values()];
     }
-    const groups = ctx.data.talismans.groups(ctx.want.map(w => w[0]), keep, TAL_MEMBERS, mode);
+    const open = ctx.data.talismans.levels.map(a => unlocked(a, q));
+    const groups = ctx.data.talismans.groups(ctx.want.map(w => w[0]), keep, TAL_MEMBERS, mode, open);
     for (const grp of groups) grp.t = 0;
     return [none, ...groups];
   }

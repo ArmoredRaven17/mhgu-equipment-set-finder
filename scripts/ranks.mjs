@@ -35,6 +35,13 @@
 //   - A map's gathering table for a rank applies from the first quest of that
 //     rank set on that map, per track; on a map no listed quest of that rank
 //     is set on, from the first level of each band of that rank.
+//   - A SECRET AREA (gathering.json "secret": the area the game's start
+//     chooser 0x3ad050 flags, sQuest.mFlgStartSecret) is reached only by
+//     starting the quest in it. Its table for a rank applies from the first
+//     quest of that rank on that map whose own start draw can land there
+//     (quests.json start.secret, from cQuestData.mStartType and the start
+//     table at main.data 0x174cb00), and not at all when there is none. No
+//     Low Rank quest has a random start, so no secret area counts at Low Rank.
 //   - Arena, Training and Event quests are not counted.
 //   - Combinations, shops and trades are not read here. A material with no source found does not hold a piece back; it
 //     is listed in the report.
@@ -102,6 +109,7 @@ export function buildRanks(dir) {
   // Quests: rewards; where each monster appears; when each map opens.
   const seen = new Map();  // monster name -> { band: region }
   const maps = new Map();  // map name -> { band: region }
+  const secrets = new Map(); // map name -> { band: region }: quests that can start in the map's secret area
   let counted = 0;
   for (const q of json("quests.json")) {
     let track = TRACK[q.category];
@@ -117,7 +125,11 @@ export function buildRanks(dir) {
       if (slot.guaranteed) add(slot.guaranteed[0], reg, `quest ${q.title}`);
     }
     for (const [, name] of q.monsters || []) if (target(q.objective, name)) note(seen, name, band, reg);
-    if (q.locale) note(maps, String(q.locale).replace(/ \([DN]\)$/, ""), band, reg); // day and night are one map
+    if (q.locale) {
+      const map = String(q.locale).replace(/ \([DN]\)$/, ""); // day and night are one map
+      note(maps, map, band, reg);
+      if (q.start && q.start.secret != null) note(secrets, map, band, reg);
+    }
   }
 
   // Monsters.
@@ -141,22 +153,27 @@ export function buildRanks(dir) {
   }
 
   // Gathering.
-  const quiet = [];
+  const quiet = [], closed = []; // closed: secret areas no quest of that rank can start in
   const items = (p, out) => {
     for (const it of p.items || []) out.push(it[0]);
     for (const o of p.outcomes || []) items(o, out);
     return out;
   };
   for (const map of json("gathering.json")) {
-    const here = maps.get(map.name);
+    const here = maps.get(map.name), hidden = secrets.get(map.name);
     for (const r of map.ranks) {
+      let sreg = NOWHERE;
+      for (const band of bandsOf(r.rank)) if (hidden && hidden[band]) sreg = any(sreg, hidden[band]);
       let reg = NOWHERE, fell = false;
       for (const band of bandsOf(r.rank)) {
         if (here && here[band]) reg = any(reg, here[band]);
       }
       if (same(reg, NOWHERE)) { fell = true; for (const band of bandsOf(r.rank)) reg = any(reg, FIRST[band]); }
       if (fell) quiet.push(`${map.name} ${r.rank}`);
-      for (const area of r.areas) for (const p of area.points) for (const n of items(p, [])) add(n, reg, `${map.name} ${area.name} ${r.rank}`);
+      for (const area of r.areas) {
+        if (area.secret && same(sreg, NOWHERE)) { closed.push(`${map.name} ${area.name} ${r.rank}`); continue; }
+        for (const p of area.points) for (const n of items(p, [])) add(n, area.secret ? sreg : reg, `${map.name} ${area.name}${area.secret ? " (secret area)" : ""} ${r.rank}`);
+      }
     }
   }
 
@@ -173,5 +190,5 @@ export function buildRanks(dir) {
     }
     return { a, unknown };
   }
-  return { regions, why, ofMaterials, noQuest, smalls, quiet, counted };
+  return { regions, why, ofMaterials, noQuest, smalls, quiet, closed, counted };
 }

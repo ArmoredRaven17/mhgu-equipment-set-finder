@@ -220,6 +220,51 @@ const tree = name => Number(Object.keys(DATA.skills.trees).find(t => DATA.skills
   ok(passes(never, { talismans: "user", mine: [never] }) && !passes(one, { talismans: "user", mine: [never] }) && !passes(any2, { talismans: "user", mine: [never] }), "the hunter's own: those and no other");
   ok(DATA.armor.talisman[TAL.pack([[203, 3]], 0)] === undefined && DATA.armor.talisman[TAL.pack([[204, 3]], 0)] === undefined && DATA.armor.talisman[TAL.pack([[tree("Attack"), 0]], 0)] === undefined && DATA.armor.talisman.nothing === undefined, "ids that are not a talisman have no record");
   ok(Object.keys(DATA.armor.talisman).length === 0, "talismans are not listed up front");
+  // Talisman levels: a talisman is searched once a charm that can turn into it can be got.
+  const CH = globalThis.SS_TALISMAN_RULES.charms;
+  ok(CH.map(c => c.n).join() === "Mystery Charm,Shining Charm,Timeworn Charm,Enduring Charm" && CH.map(c => c.a).join() === "11100000000,11111000000,44444400000,88888888880" && TAL.levels.join() === CH.map(c => c.a).join(),
+    "charm levels: Mystery Village 3 / Hub 1, Shining Village 5 / Hub 1, Timeworn Village 6 / Hub 4, Enduring Village 10 / G1");
+  const T = id => DATA.armor.talisman[id];
+  const sample = [one, two, never, any2, TAL.pack([], 1), TAL.pack([], 3), TAL.pack([[tree("Handicraft"), 4], [tree("Attack"), 10]], 0)];
+  ok(sample.every(id => { const a = T(id); return a.cw.length === 4 && a.ca === TAL.levels && Math.max(0, ...a.cw) === a.w && a.ch.join() === CH.filter((c, k) => a.cw[k] > 0).map(c => c.n).join(); }), "every talisman: its chance per charm, and the charms' levels");
+  ok(T(never).a === "ccccccccccc", "a talisman no charm gives: at no quest level");
+  // Which charms give a talisman, by the chances() path.
+  const onlyFrom = (sk, slots, k) => { const c = TAL.chances(sk, slots); return c.every((w, i) => (i === k) === (w > 0)); };
+  ok(onlyFrom([[tree("Tenderizer"), 6], [tree("Expert"), 10]], 3, 3) && T(two).a === CH[3].a, "an Enduring Charm talisman has that charm's level");
+  ok(!passes(two, { talismans: "two", village: 9, port: 7 }) && passes(two, { talismans: "two", village: 10, port: 0 }) && passes(two, { talismans: "two", village: 0, port: 8 }), "an Enduring Charm talisman: Village 10 stars or G1");
+  // One only a Timeworn Charm gives, looked for among its first-skill rows.
+  let time = null;
+  for (const [t, , max] of CH[2].s1) { const sk = [[t, max]]; for (let s = 0; s < 4 && time == null; s++) if (onlyFrom(sk, s, 2)) time = TAL.pack(sk, s); }
+  ok(time != null && T(time).a === CH[2].a, "a talisman only a Timeworn Charm gives has that charm's level");
+  ok(!passes(time, { talismans: "two", village: 5, port: 3 }) && passes(time, { talismans: "two", village: 6, port: 0 }) && passes(time, { talismans: "two", village: 0, port: 4 }), "a Timeworn Charm talisman: Village 6 stars or Hub 4 stars");
+  ok(T(one).a === CH[0].a && !passes(one, { talismans: "one", village: 2, port: 0 }) && passes(one, { talismans: "one", village: 3, port: 0 }) && passes(one, { talismans: "one", village: 0, port: 1 }), "a Mystery Charm talisman: Village 3 stars or Hub 1 star");
+  ok(passes(two, { village: 1, port: 0, talismans: "user", mine: [two] }) && SSEngine.verify(withTal(two), Q4({ village: 1, port: 0, talismans: "none", pins: { talisman: two } }), DATA).ok, "the hunter's own talisman, entered or pinned, is theirs at any level");
+  // The stand-ins follow the first charm that gives a talisman with that many slots.
+  const firstWith = s => { let a = "ccccccccccc"; CH.forEach((c, k) => { let n = 0; TAL.each(k, (sk, row, pr) => { n += pr * c.slots[row][s]; }); if (n > 0) a = Array.from(a, (x, i) => (parseInt(x, 13) <= parseInt(c.a[i], 13) ? x : c.a[i])).join(""); }); return a; };
+  ok([1, 2, 3].every(s => T(TAL.pack([], s)).a === firstWith(s)), "the stand-ins: the level of the first charm that gives that many slots");
+  ok(!passes(any2, { talismans: "slots", village: 0, port: 0 }), "no stand-in with no quest level");
+  // groups(): only the charms that are open give talismans, and only their chances count.
+  {
+    const trees = [tree("Tenderizer"), tree("Expert")];
+    const key = grp => grp.v.join(",") + "|" + grp.slots + "|" + grp.members[0];
+    const all = TAL.groups(trees, null, 30, "two"), allOpen = TAL.groups(trees, null, 30, "two", [true, true, true, true]);
+    ok(all.length === allOpen.length && all.every((grp, i) => key(grp) === key(allOpen[i]) && grp.w === allOpen[i].w), "groups(): no levels given is every charm");
+    ok(TAL.groups(trees, null, 30, "two", [false, false, false, false]).length === 0, "groups(): no charm, no talisman");
+    for (const open of [[true, false, false, false], [true, true, false, false], [true, true, true, false], [false, false, false, true]]) {
+      const got = TAL.groups(trees, null, 30, "two", open);
+      let bad = 0, badW = 0;
+      for (const grp of got) {
+        for (const id of grp.members) if (!T(id).cw.some((w, k) => w > 0 && open[k])) bad++;
+        const m = grp.members[0], u = TAL.unpack(m);
+        // a one-member kind with no other skill: its chance is that talisman's, from the open charms
+        if (u.sk.length && grp.members.length === 1 && u.sk.every(x => trees.includes(x[0])) && Math.abs(grp.w - Math.max(0, ...T(m).cw.filter((w, k) => open[k]))) > 1e-12) badW++;
+        if (!u.sk.length && Math.abs(grp.w - Math.max(0, ...T(m).cw.filter((w, k) => open[k]))) > 1e-12) badW++;
+      }
+      ok(got.length > 0 && bad === 0, `groups(open ${open.map(Number).join("")}): ${bad} members no open charm gives`);
+      ok(badW === 0, `groups(open ${open.map(Number).join("")}): ${badW} chances that count a closed charm`);
+    }
+    ok(!TAL.groups(trees, null, 30, "two", [true, true, true, false]).some(grp => grp.members.includes(two)) && TAL.groups(trees, null, 30, "two", [false, false, false, true]).some(grp => grp.members.includes(two)), "groups(): the Enduring Charm talisman only with that charm open");
+  }
 }
 
 // ---- talismans: talismans.js held to a plain simulation of the generator ----

@@ -24,7 +24,8 @@
 //   - Secret Arts and Talisman Boost are on armor only (no decoration or
 //     talisman row), which the search relies on;
 //   - every talisman slot row adds up to 100, every skill row has a positive
-//     top, and no first-skill row reaches 0 or below.
+//     top, and no first-skill row reaches 0 or below;
+//   - every charm has a source in the quest, monster or gathering data.
 // The report (docs/data/build-report.txt) lists what is assumed or unknown.
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { buildRanks, encode, withTop, firstVillage, firstPort, any, NOWHERE } from "./ranks.mjs";
@@ -195,10 +196,14 @@ for (const d of romDecos) {
 // skill, its rows, and 21 rows of the chances of 0-3 slots. skill[2k] is
 // charm k's first list and skill[2k+1] its second; no2[k] is the chance in
 // 100 of no second skill. How a talisman comes out of them is in
-// docs/talismans.js.
+// docs/talismans.js. a: from which quest levels the charm can be got
+// (ranks.mjs, the charm item's own sources): a talisman is searched once a
+// charm that can turn into it is available.
 const CHARMS = ["Mystery Charm", "Shining Charm", "Timeworn Charm", "Enduring Charm"];
 const items = new Set(json("items.json").map(i => norm(i.name)));
 const talismans = { charms: [] };
+const charmRows = [];
+const hubName = p => (p > 7 ? "G" + (p - 7) : String(p));
 if (romTalismans.skill.length !== 8 || romTalismans.slot.length !== 4 || romTalismans.no2.length !== 4) errors.push("talisman tables: not 4 charms");
 CHARMS.forEach((cn, k) => {
   if (!items.has(cn)) errors.push(`${cn}: not an item of the game`);
@@ -215,7 +220,11 @@ CHARMS.forEach((cn, k) => {
   for (const r of slots) if (r.length !== 4 || r.reduce((n, x) => n + x, 0) !== 100) errors.push(`${cn}: slot row ${r}`);
   const c2 = 100 - romTalismans.no2[k], s2 = rows(romTalismans.skill[2 * k + 1], false);
   if (c2 > 0 && !s2.length) errors.push(`${cn}: a second-skill chance and no rows`);
-  talismans.charms.push({ n: cn, s1: rows(romTalismans.skill[2 * k], true), c2, s2, slots });
+  const found = ranks.regions.get(cn);
+  if (!found) errors.push(`${cn}: no source found in the quest, monster or gathering data`);
+  const at = found ? withTop(found) : NOWHERE;
+  charmRows.push(`${cn}: Village ${firstVillage(at) || "-"}, Hub ${firstPort(at) ? hubName(firstPort(at)) : "-"}`);
+  talismans.charms.push({ n: cn, a: encode(at), s1: rows(romTalismans.skill[2 * k], true), c2, s2, slots });
 });
 
 // ---- materials --------------------------------------------------------
@@ -259,6 +268,9 @@ report.unshift(
   "Event quests are not counted, so a material only they give is listed below as having no source",
   "how likely each charm is to be found: the app orders talismans by the chance one appraisal of the best charm for them gives them",
   "",
+  "-- the first level each charm is found at on one track alone (- = not on that track alone) --",
+  ...charmRows,
+  "",
   `-- pieces carrying Secret Arts or Talisman Boost (${special.size}) --`,
   ...special,
   "",
@@ -270,6 +282,9 @@ report.unshift(
   "",
   `-- gathering tables with no listed quest of their rank on that map (${ranks.quiet.length}); counted from the first level of the rank --`,
   ...ranks.quiet,
+  "",
+  `-- secret areas no quest of that rank can start in (${ranks.closed.length}); not counted --`,
+  ...ranks.closed,
   "",
   `-- monsters with reward tables but no counted quest (${ranks.noQuest.length}) --`, ...ranks.noQuest,
   "",

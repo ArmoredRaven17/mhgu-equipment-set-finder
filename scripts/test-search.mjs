@@ -4,7 +4,8 @@
 // PART 1  Random small tables. A brute force that shares nothing with
 //   search.js lists every set of five pieces for which SOME decoration
 //   (and one talisman of those the made-up charm rules give) for which SOME
-//   decoration placement meets the query. The solver must list exactly the same sets:
+//   decoration placement meets the query (the checker holds a talisman to
+//   the quest levels of the charms that give it). The solver must list exactly the same sets:
 //   one too many is a wrong set, one too few is a missed set.
 // PART 2  Real data. A fixed list of requests; every result is re-checked by
 //   the checker, and nothing may be dropped by the guard.
@@ -69,7 +70,8 @@ function makeTables(R, maxActive) {
     const s2 = R.chance(0.5) ? [row(-1, 3)] : [];
     const slots = [];
     for (let i = 0; i < 21; i++) { const r = [0, 0, 0, 0], x = R.int(0, 3); if (R.chance(0.15)) { const y = R.int(0, 3); r[x] += 60; r[y] += 40; } else r[x] = 100; slots.push(r); }
-    rules.charms.push({ n: "charm" + k, s1, c2: s2.length ? R.pick([30, 100]) : 0, s2, slots });
+    // each charm is got from some quest level on (a made-when string)
+    rules.charms.push({ n: "charm" + k, a: R.pick(MASKS), s1, c2: s2.length ? R.pick([30, 100]) : 0, s2, slots });
   }
   const talismans = SSTalisman.make(rules, skills);
   armor.talisman = talismans.table;
@@ -310,6 +312,11 @@ const REQUESTS = [
   { names: ["Guard +2", "Attack Up (M)"], cls: 1, weaponSlots: 1, noNegative: true },
   { names: ["Attack Up (S)"], cls: 1, village: 0, port: 2 },
   { names: ["Attack Up (S)"], cls: 1, village: 4, port: 0 },
+  { names: ["Attack Up (M)", "Evasion +1"], cls: 1, village: 0, port: 0, talismans: "two" },
+  { names: ["Attack Up (M)", "Evasion +1"], cls: 1, village: 2, port: 0, talismans: "two" },
+  { names: ["Attack Up (M)", "Evasion +1"], cls: 1, village: 4, port: 0, talismans: "two" },
+  { names: ["Attack Up (M)", "Evasion +1"], cls: 1, village: 0, port: 7, talismans: "two" },
+  { names: ["Attack Up (M)", "Evasion +1"], cls: 1, village: 0, port: 8, talismans: "one" },
   { names: ["Skill +2"], cls: 1 },
   { names: ["Double Talisman", "Attack Up (L)"], cls: 2, weaponSlots: 1, talismans: "one" },
   { names: ["Skill +2", "Double Talisman", "Weakness Exploit", "Critical Eye +2"], cls: 1, weaponSlots: 2, talismans: "two" },
@@ -323,14 +330,22 @@ for (const req of ONLY === "1" ? [] : REQUESTS) {
     noNegative: !!req.noNegative, pins: {}, exclude: [], owned: null };
   const stats = {};
   const t0 = Date.now();
-  let n = 0;
+  let n = 0, nTal = 0;
   for (const r of SSGuard.checked(SSSearch.search(DATA, q, { limit: 300 }, stats), q, DATA, stats)) {
     if (!r) continue;
     n++;
     for (const [t, thr] of want) ok(r.check.treePoints[t] >= thr, `${req.names}: a shown set is short on ${DATA.skills.trees[t]}`);
+    const tp = r.build.pieces.talisman;
+    if (tp) {
+      nTal++;
+      const a = DATA.armor.talisman[tp.id];
+      ok(q.port >= parseInt(a.a[q.village], 13), `${req.names}: a shown talisman is above the quest level`);
+      ok(a.cw.some((w, k) => w > 0 && q.port >= parseInt(a.ca[k][q.village], 13)), `${req.names}: no charm of the quest level gives a shown talisman`);
+    }
   }
+  if (q.village === 0 && q.port === 0) ok(nTal === 0, `${req.names}: a talisman shown with no quest level`);
   ok(stats.dropped === 0, `${req.names}: the guard dropped ${stats.dropped}`);
-  console.log(`  ${req.names.join(" + ")}: ${n} shown${stats.capped ? " (capped)" : ""}, ${stats.combos} combinations, ${stats.rejected} rejected, ${stats.unresolved} unresolved, ${stats.nodes} nodes, ${Date.now() - t0} ms`);
+  console.log(`  ${req.names.join(" + ")}: ${n} shown (${nTal} with a talisman)${stats.capped ? " (capped)" : ""}, ${stats.combos} combinations, ${stats.rejected} rejected, ${stats.unresolved} unresolved, ${stats.nodes} nodes, ${Date.now() - t0} ms`);
 }
 
 // Extra skills: for a request, every other tree that some set can add to the
