@@ -1,15 +1,17 @@
 ROM bundle made 2026-11-21 00:35; exefs/main.text sha256 8e43d3f87760b60d
-armor pieces: 5677 (ROM entries 1250; 46 with no recipe: searched at every level, materials N/A)
+armor pieces: 5677 (ROM entries 1250; 46 with no recipe: searched at every level unless uncraftable armor is left out, materials N/A)
 decorations: 242 (ROM entries 242; 0 with no recipe are left out)
 trees: 205; ladders: 204; activated skills: 326
 talisman charms: 4
-quests counted: 1172; small monsters (counted from each band's first level): 36
-made-when (Village / Hub): every material sourced 682; some materials without a source 4939; no material sourced 56
+quests counted: 1172, and the rewards of 58 Arena quests; small monsters (counted from each band's first level): 36
+made-when (Village / Hub): every material sourced 712; some materials without a source 4919; no material sourced 46 (46 of them with no recipe)
+uncertain pieces (a recipe, and a material with no source): 4919; level changed by the floor of the name: 0
 
 -- NOT READ FROM THE GAME --
 when each Special Permit level opens: a Special Permit quest counts as a Hub quest of the first level of its rank (Low 1, High 4, G1)
 the upgrade level a piece is at: every piece counts as fully upgraded (a Deviant piece's Soul points count)
-Event quests are not counted, so a material only they give is listed below as having no source
+when the Arena opens: an Arena quest's rewards count from the Hub level equal to the quest's own star level; that the Arena opens with the Hub's stars was not read from the game
+Event and Training quests are not counted, so a material only they give is listed below as having no source
 how likely each charm is to be found: the app orders talismans by the chance one appraisal of the best charm for them gives them
 
 -- the first level each charm is found at on one track alone (- = not on that track alone) --
@@ -30,7 +32,7 @@ Neset Brachia
 Neset Elytra
 Neset Feet
 
--- armor with no recipe in the bundle (46); searched at every quest level --
+-- armor with no recipe in the bundle (46); not made at the smithy (x: 1); searched at every quest level unless the search leaves uncraftable armor out --
 Takami Feather
 Hayabusa Feather
 Kakuju Feather
@@ -95,7 +97,7 @@ Volcano Area 11 Low Rank
 
 -- monsters with reward tables but no counted quest (0) --
 
--- armor materials with no source in the bundle's quest, monster or gathering data (333); they do not hold a piece back --
+-- armor materials with no source in the bundle's quest, monster or gathering data (320); a piece made from one is uncertain (see below) --
 Ore Scrap+: 188 pieces
 Heavy Ore Scrap: 175 pieces
 Immunizer: 170 pieces
@@ -259,7 +261,6 @@ Brach Scrap: 10 pieces
 Chameleos Scrap: 10 pieces
 Teostra Scrap: 10 pieces
 Husk Scrap: 10 pieces
-Blackbelt Ticket: 10 pieces
 Wood Scrap+: 10 pieces
 Book of Combos 2: 10 pieces
 Book of Combos 3: 10 pieces
@@ -283,7 +284,6 @@ Nibelsnarf Scrap+: 10 pieces
 Hyper Shogun Scrap: 10 pieces
 Najarala Scrap+: 10 pieces
 Nargacuga Scrap+: 10 pieces
-Expert Ticket: 10 pieces
 Shrapnel S: 10 pieces
 Lagiacrus Scrap+: 10 pieces
 Recover S Lv1: 10 pieces
@@ -373,7 +373,6 @@ Heavy Ukanlos Scrap: 10 pieces
 Heavy Ahtal-Ka Scrap: 10 pieces
 EX C.Fatalis Ticket: 10 pieces
 EX Old Fatalis Ticket: 10 pieces
-Expert Ticket G: 10 pieces
 Hyper Deviljho Scrap X: 10 pieces
 Elite Rustrazor Scrap: 10 pieces
 Elite Nightcloak Scrap: 10 pieces
@@ -404,33 +403,90 @@ Evidence: 8 pieces
 Fan Club Application: 8 pieces
 Crows Coin: 8 pieces
 Mega Demondrug: 8 pieces
-Gypceros Coin: 6 pieces
-Plesioth Coin: 6 pieces
-Tetsucabra Coin: 6 pieces
 Lifepowder: 6 pieces
-Garuga Coin: 6 pieces
 Wood Scrap: 5 pieces
 Fan Club Invite: 5 pieces
 Adamant Pill: 4 pieces
 Palico Ticket G: 4 pieces
-Congalala Coin: 4 pieces
 Spicy Mushroom: 4 pieces
 Voucher: 4 pieces
 Club Promotion: 4 pieces
 Airship Ticket: 4 pieces
-Kecha Coin: 4 pieces
-Uragaan Coin: 4 pieces
 Frozen Berry: 4 pieces
 Gourmet Fish: 2 pieces
 Energy Drink: 2 pieces
 Ushio Coin: 2 pieces
 Hot Meat: 2 pieces
-Khezu Coin: 2 pieces
 Chilled Meat: 2 pieces
-Najarala Coin: 2 pieces
-Drome Coin: 1 pieces
 
--- decoration materials with no such source (27); they do not hold a decoration back --
+-- ARENA QUESTS --
+An Arena quest's rewards count from the Hub level equal to the quest's own star level; that the Arena opens with the Hub's stars was not read from the game. Rewards only (the reward rows and guaranteed items of 58 Arena quests): an Arena quest does not make its monsters' carve or break tables count and does not open its map's gathering. Training and Event quests stay uncounted. This comes before the floor of the name below, which applies only to a piece that still has a material with no source.
+-- armor and decoration materials that had no source and now have one (14): material: Village / Hub (string) - the Arena quests that give it --
+Blackbelt Ticket: Village - / Hub 2 (22222222222) - Grudge Match: Malfestio
+Congalala Coin: Village - / Hub G2 (99999999999) - Grudge Match: Congalala
+Drome Coin: Village - / Hub 6 (66666666666) - Grudge Match: Bird Wyverns
+Expert Ticket: Village - / Hub 4 (44444444444) - Grudge Match: Kecha Wacha
+Expert Ticket G: Village - / Hub G1 (88888888888) - Grudge Match: Yian Garuga; Grudge Match: Tetsucabra
+Garuga Coin: Village - / Hub G2 (99999999999) - Grudge Match: Yian Garuga
+Gypceros Coin: Village - / Hub 3 (33333333333) - Grudge Match: Gypceros
+Kecha Coin: Village - / Hub 4 (44444444444) - Grudge Match: Kecha Wacha
+Khezu Coin: Village - / Hub 2 (22222222222) - Grudge Match: Khezu
+Legend Ticket: Village - / Hub 6 (66666666666) - Grudge Match: Brachydios; Grudge Match: Bird Wyverns
+Najarala Coin: Village - / Hub 2 (22222222222) - Grudge Match: Najarala
+Plesioth Coin: Village - / Hub 5 (55555555555) - Grudge Match: Plesioth
+Tetsucabra Coin: Village - / Hub G1 (88888888888) - Grudge Match: Tetsucabra
+Uragaan Coin: Village - / Hub G3 (aaaaaaaaaaa) - Grudge Match: Uragaan
+
+-- pieces whose level the Arena quests changed (31): name: without them -> with them (before the floor of the name) --
+Black Belt Helm: Village 5 / Hub 3 (33333000000) -> Village - / Hub 3 (33333333333)
+Black Belt Cap: Village 5 / Hub 3 (33333000000) -> Village - / Hub 3 (33333333333)
+Black Belt Helm S: Village 6 / Hub 4 (44444400000) -> Village - / Hub 5 (55555555555)
+Black Belt Cap S: Village 6 / Hub 4 (44444400000) -> Village - / Hub 5 (55555555555)
+Felyne Hairband: Village 1 / Hub 1 (10000000000) -> Village - / Hub 6 (66666666666)
+Black Belt Helm X: any level (00000000000) -> Village - / Hub G2 (99999999999)
+Black Belt Cap X: any level (00000000000) -> Village - / Hub G2 (99999999999)
+Black Belt Mail: Village 5 / Hub 3 (33333000000) -> Village - / Hub 3 (33333333333)
+Black Belt Vest: Village 5 / Hub 3 (33333000000) -> Village - / Hub 3 (33333333333)
+Black Belt Mail S: Village 6 / Hub 4 (44444400000) -> Village - / Hub 5 (55555555555)
+Black Belt Vest S: Village 6 / Hub 4 (44444400000) -> Village - / Hub 5 (55555555555)
+Black Belt Mail X: any level (00000000000) -> Village - / Hub G2 (99999999999)
+Black Belt Vest X: any level (00000000000) -> Village - / Hub G2 (99999999999)
+Black Belt Braces: Village 5 / Hub 3 (33333000000) -> Village - / Hub 3 (33333222222)
+Black Belt Guards: Village 5 / Hub 3 (33333000000) -> Village - / Hub 3 (33333222222)
+Black Belt Braces S: Village 6 / Hub 4 (44444400000) -> Village - / Hub 4 (44444444444)
+Black Belt Guards S: Village 6 / Hub 4 (44444400000) -> Village - / Hub 4 (44444444444)
+Black Belt Braces X: any level (00000000000) -> Village - / Hub G3 (aaaaaaaaaaa)
+Black Belt Guards X: any level (00000000000) -> Village - / Hub G3 (aaaaaaaaaaa)
+Black Belt Tassets: Village 5 / Hub 3 (33333000000) -> Village - / Hub 3 (33333222222)
+Black Belt Coat: Village 5 / Hub 3 (33333000000) -> Village - / Hub 3 (33333222222)
+Black Belt Tassets S: Village 6 / Hub 4 (44444400000) -> Village - / Hub 4 (44444444444)
+Black Belt Coat S: Village 6 / Hub 4 (44444400000) -> Village - / Hub 4 (44444444444)
+Black Belt Tassets X: any level (00000000000) -> Village - / Hub G2 (99999999999)
+Black Belt Coat X: any level (00000000000) -> Village - / Hub G2 (99999999999)
+Black Belt Greaves: Village 5 / Hub 3 (33333000000) -> Village - / Hub 3 (33333333333)
+Black Belt Leggings: Village 5 / Hub 3 (33333000000) -> Village - / Hub 3 (33333333333)
+Black Belt Greaves S: Village 6 / Hub 4 (44444400000) -> Village - / Hub 5 (55555555555)
+Black Belt Leggings S: Village 6 / Hub 4 (44444400000) -> Village - / Hub 5 (55555555555)
+Black Belt Greaves X: any level (00000000000) -> Village - / Hub G3 (aaaaaaaaaaa)
+Black Belt Leggings X: any level (00000000000) -> Village - / Hub G3 (aaaaaaaaaaa)
+
+-- decorations whose level the Arena quests changed (2) --
+Critical Jwl 1: Village 6 / Hub 4 (44444400000) -> Village - / Hub 6 (66666666666)
+Critical Jwl 3: Village 10 / Hub G1 (88888888880) -> Village - / Hub G1 (88888888888)
+
+-- UNCERTAIN ARMOR: THE FLOOR OF THE NAME --
+An armor piece that has a recipe and at least one material with no known source is uncertain: its materials alone do not say when it can be made. Decided by the owner on 2026-12-11: "If we are uncertain, we can fallback to their suffix, set them to the minimal level for each rank." ("R pieces are high rank. XR is G Rank"; "a lot of the time anything like Jaggi is Low Rank, Jaggi S is High rank, and Jaggi X is G Rank"; but "Some armors are not in Low Rank ... And then some armors are only G Rank", so a base name proves nothing.) An uncertain piece is made when its sourced materials can all be got AND its name's floor is reached: a name ending " S" or " R" the first High Rank level (Village 6 or Hub 4); one ending " X", " XR" or " Z" the first G Rank level (Village 10 or G1); any other name the first Low Rank level (Village 1 or Hub 1), which only keeps the piece out with both tracks at None. No other suffix or prefix is read. A piece whose materials all have a source keeps its level; a piece with no recipe has none. Decorations are not touched: no decoration name has such a suffix.
+uncertain pieces: 4919
+  ending S: 810 uncertain, 0 changed
+  ending R: 300 uncertain, 0 changed
+  ending X: 1161 uncertain, 0 changed
+  ending XR: 299 uncertain, 0 changed
+  ending Z: 79 uncertain, 0 changed
+  any other name: 2270 uncertain, 0 changed
+
+-- pieces whose level the floor changed (0): name: from the materials alone -> with the floor --
+
+-- decoration materials with no such source (25); they do not hold a decoration back --
 Palico Ticket: 5 recipes
 Great Hornfly: 2 recipes
 Bumblepumpkin: 2 recipes
@@ -441,8 +497,6 @@ Toxic Kumori: 1 recipes
 Large Toxic Kumori: 1 recipes
 Sinister Cloth: 1 recipes
 Sinister Darkcloth: 1 recipes
-Legend Ticket: 1 recipes
-Expert Ticket G: 1 recipes
 Mega Dash Juice: 1 recipes
 Butterfly Beetle: 1 recipes
 Barrel Bomb L+: 1 recipes

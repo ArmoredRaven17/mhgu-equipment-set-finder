@@ -27,8 +27,18 @@
 //     top, and no first-skill row reaches 0 or below;
 //   - every charm has a source in the quest, monster or gathering data.
 // The report (docs/data/build-report.txt) lists what is assumed or unknown.
+//
+// ASSUMPTIONS (ranks.mjs lists those behind the quest levels)
+//   - An armor piece with a recipe and a material with no source found is
+//     uncertain: it falls back to the floor of its name's suffix (S / R the
+//     first High Rank level, X / XR / Z the first G Rank level, any other
+//     name the first Low Rank level), on top of what its sourced materials
+//     say. The report lists every piece whose level that changed.
+//   - An armor piece with no recipe cannot be made at the smithy. It has no
+//     level (searched at every quest level) and is marked x: 1, so a search
+//     can leave such pieces out (the page's "Uncraftable armor" switch).
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
-import { buildRanks, encode, withTop, firstVillage, firstPort, any, NOWHERE } from "./ranks.mjs";
+import { buildRanks, pieceRegion, encode, withTop, firstVillage, firstPort, any, same, NOWHERE } from "./ranks.mjs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -120,7 +130,8 @@ for (const e of romArmor) for (const p of e.pieces) {
   // A piece with no recipe in the bundle cannot be made at the smithy: the
   // game gives it to the hunter another way. It is searched like any other
   // piece, at every quest level (the bundle does not say when it is given),
-  // and the page shows its materials as N/A. They are listed in the report.
+  // unless the search leaves uncraftable armor out (x: 1 marks it), and the
+  // page shows its materials as N/A. They are listed in the report.
   const create = p.create || [];
   if (!create.length) noRecipe.push(name);
   const sk = [];
@@ -144,6 +155,7 @@ for (const e of romArmor) for (const p of e.pieces) {
   armor[slot][id] = {
     n: name, r: e.rarity, c: CLASS[e.class], g: GENDER[e.gender], s: p.slots,
     sk, ...(torso ? { t: 1 } : {}), res: e.res, d: [d[0], d[d.length - 1]],
+    ...(create.length ? {} : { x: 1 }),
   };
   pieceMats.set(armor[slot][id], create.map(m => m[0]));
   pieceRecipe.set(armor[slot][id], create);
@@ -155,9 +167,21 @@ for (const e of romArmor) for (const p of e.pieces) {
 // Rank, 6-10 High Rank, 10 G Rank): the least Hub level (0 none, 1-3 Low
 // Rank, 4-7 High Rank, 8-11 = G1-G4) that unlocks the piece at that Village
 // level; c = not at any level. With both tracks finished (10 and G4) every
-// piece is searched.
+// piece is searched. A piece with a material that has no source is
+// uncertain and takes the floor of its name as well (ranks.mjs, pieceRegion).
+// x: 1 = no recipe, not made at the smithy (set above).
 const ranks = buildRanks(ROM);
+// The same without the Arena quests, only to report what counting them changed.
+const ranksNoArena = buildRanks(ROM, { noArena: true });
+const arenaNotes = { changed: new Map(), unknownBefore: new Set(), decos: [] };
 const rankNotes = { derived: 0, partial: 0, none: 0, unknown: new Map() };
+const hubName = p => (p > 7 ? "G" + (p - 7) : String(p));
+// A made-when region in words, with its string.
+const levelText = r => {
+  const a = withTop(r);
+  return (a[0] === 0 ? "any level" : `Village ${firstVillage(a) || "-"} / Hub ${firstPort(a) ? hubName(firstPort(a)) : "-"}`) + ` (${encode(a)})`;
+};
+const floorNotes = { uncertain: 0, bySuffix: new Map(), changed: new Map() }; // changed: report line -> pieces
 for (const slot of Object.keys(armor)) for (const a of Object.values(armor[slot])) {
   const mats = pieceMats.get(a);
   const r = ranks.ofMaterials(mats);
@@ -165,8 +189,28 @@ for (const slot of Object.keys(armor)) for (const a of Object.values(armor[slot]
   if (!mats.length || r.unknown.length === mats.length) rankNotes.none++;
   else if (r.unknown.length) rankNotes.partial++;
   else rankNotes.derived++;
-  a.a = encode(withTop(r.a));
-  a.v = firstVillage(r.a); a.h = firstPort(r.a); // first level on each track alone, 0 = never
+  {
+    const before = ranksNoArena.ofMaterials(mats);
+    for (const u of before.unknown) arenaNotes.unknownBefore.add(u);
+    if (!same(withTop(before.a), withTop(r.a))) {
+      const line = `${a.n}: ${levelText(before.a)} -> ${levelText(r.a)}`;
+      arenaNotes.changed.set(line, (arenaNotes.changed.get(line) || 0) + 1);
+    }
+  }
+  const made = pieceRegion(a.n, r, mats.length > 0);
+  if (made.uncertain) {
+    floorNotes.uncertain++;
+    const suffix = (a.n.match(/ (S|R|X|XR|Z)$/) || [0, "other"])[1];
+    const n = floorNotes.bySuffix.get(suffix) || floorNotes.bySuffix.set(suffix, [0, 0]).get(suffix);
+    n[0]++;
+    if (!same(withTop(made.a), withTop(made.plain))) {
+      n[1]++;
+      const line = `${a.n}: ${levelText(made.plain)} -> ${levelText(made.a)}`;
+      floorNotes.changed.set(line, (floorNotes.changed.get(line) || 0) + 1);
+    }
+  }
+  a.a = encode(withTop(made.a));
+  a.v = firstVillage(made.a); a.h = firstPort(made.a); // first level on each track alone, 0 = never
 }
 
 // ---- decorations ------------------------------------------------------
@@ -181,12 +225,16 @@ for (const d of romDecos) {
   if (!(d.slots >= 1 && d.slots <= 3)) errors.push(`deco ${d.name}: slots ${d.slots}`);
   if (decos[d.id]) errors.push(`deco id twice: ${d.id}`);
   if (!d.recipes || !d.recipes.length) { noDeco.push(norm(d.name)); continue; }
-  let a = NOWHERE;
+  let a = NOWHERE, before = NOWHERE;
   for (const recipe of d.recipes) {
     const r = ranks.ofMaterials(recipe.map(m => m[0]));
     for (const u of r.unknown) decoUnknown.set(u, (decoUnknown.get(u) || 0) + 1);
     a = any(a, r.a);
+    const b = ranksNoArena.ofMaterials(recipe.map(m => m[0]));
+    for (const u of b.unknown) arenaNotes.unknownBefore.add(u);
+    before = any(before, b.a);
   }
+  if (!same(withTop(before), withTop(a))) arenaNotes.decos.push(`${norm(d.name)}: ${levelText(before)} -> ${levelText(a)}`);
   decos[d.id] = { n: norm(d.name), s: d.slots, sk, a: encode(withTop(a)) };
 }
 
@@ -203,7 +251,6 @@ const CHARMS = ["Mystery Charm", "Shining Charm", "Timeworn Charm", "Enduring Ch
 const items = new Set(json("items.json").map(i => norm(i.name)));
 const talismans = { charms: [] };
 const charmRows = [];
-const hubName = p => (p > 7 ? "G" + (p - 7) : String(p));
 if (romTalismans.skill.length !== 8 || romTalismans.slot.length !== 4 || romTalismans.no2.length !== 4) errors.push("talisman tables: not 4 charms");
 CHARMS.forEach((cn, k) => {
   if (!items.has(cn)) errors.push(`${cn}: not an item of the game`);
@@ -252,20 +299,28 @@ const materials = { items: [] };
 }
 
 // ---- report and output ------------------------------------------------
+let nChanged = 0, nArena = 0;
+for (const n of floorNotes.changed.values()) nChanged += n;
+for (const n of arenaNotes.changed.values()) nArena += n;
+// Armor materials the Arena quests gave a source, and those they made earlier.
+const arenaNew = [...arenaNotes.unknownBefore].filter(n => ranks.regions.has(n)).sort();
+const arenaWhy = n => ranks.why.get(n).filter(w => / Arena quest /.test(w)).map(w => w.replace(/^\S+ Arena quest /, "")).join("; ");
 const hash = Object.entries(manifest.rom)[0];
 report.unshift(
   `ROM bundle made ${manifest.made}; ${hash[0]} ${String(hash[1]).slice(0, 16)}`,
-  `armor pieces: ${nPieces} (ROM entries ${romArmor.length}; ${noRecipe.length} with no recipe: searched at every level, materials N/A)`,
+  `armor pieces: ${nPieces} (ROM entries ${romArmor.length}; ${noRecipe.length} with no recipe: searched at every level unless uncraftable armor is left out, materials N/A)`,
   `decorations: ${Object.keys(decos).length} (ROM entries ${romDecos.length}; ${noDeco.length} with no recipe are left out)`,
   `trees: ${Object.keys(skills.trees).length}; ladders: ${Object.keys(skills.active).length}; activated skills: ${Object.keys(skills.names).length}`,
   `talisman charms: ${talismans.charms.length}`,
-  `quests counted: ${ranks.counted}; small monsters (counted from each band's first level): ${ranks.smalls.length}`,
-  `made-when (Village / Hub): every material sourced ${rankNotes.derived}; some materials without a source ${rankNotes.partial}; no material sourced ${rankNotes.none}`,
+  `quests counted: ${ranks.counted}, and the rewards of ${ranks.arenaCounted} Arena quests; small monsters (counted from each band's first level): ${ranks.smalls.length}`,
+  `made-when (Village / Hub): every material sourced ${rankNotes.derived}; some materials without a source ${rankNotes.partial}; no material sourced ${rankNotes.none} (${noRecipe.length} of them with no recipe)`,
+  `uncertain pieces (a recipe, and a material with no source): ${floorNotes.uncertain}; level changed by the floor of the name: ${nChanged}`,
   "",
   "-- NOT READ FROM THE GAME --",
   "when each Special Permit level opens: a Special Permit quest counts as a Hub quest of the first level of its rank (Low 1, High 4, G1)",
   "the upgrade level a piece is at: every piece counts as fully upgraded (a Deviant piece's Soul points count)",
-  "Event quests are not counted, so a material only they give is listed below as having no source",
+  "when the Arena opens: an Arena quest's rewards count from the Hub level equal to the quest's own star level; that the Arena opens with the Hub's stars was not read from the game",
+  "Event and Training quests are not counted, so a material only they give is listed below as having no source",
   "how likely each charm is to be found: the app orders talismans by the chance one appraisal of the best charm for them gives them",
   "",
   "-- the first level each charm is found at on one track alone (- = not on that track alone) --",
@@ -274,7 +329,7 @@ report.unshift(
   `-- pieces carrying Secret Arts or Talisman Boost (${special.size}) --`,
   ...special,
   "",
-  `-- armor with no recipe in the bundle (${noRecipe.length}); searched at every quest level --`,
+  `-- armor with no recipe in the bundle (${noRecipe.length}); not made at the smithy (x: 1); searched at every quest level unless the search leaves uncraftable armor out --`,
   ...noRecipe,
   "",
   `-- decorations with no recipe in the bundle (${noDeco.length}); not used --`,
@@ -288,8 +343,27 @@ report.unshift(
   "",
   `-- monsters with reward tables but no counted quest (${ranks.noQuest.length}) --`, ...ranks.noQuest,
   "",
-  `-- armor materials with no source in the bundle's quest, monster or gathering data (${rankNotes.unknown.size}); they do not hold a piece back --`,
+  `-- armor materials with no source in the bundle's quest, monster or gathering data (${rankNotes.unknown.size}); a piece made from one is uncertain (see below) --`,
   ...[...rankNotes.unknown].sort((x, y) => y[1] - x[1]).map(x => `${x[0]}: ${x[1]} pieces`),
+  "",
+  "-- ARENA QUESTS --",
+  `An Arena quest's rewards count from the Hub level equal to the quest's own star level; that the Arena opens with the Hub's stars was not read from the game. Rewards only (the reward rows and guaranteed items of ${ranks.arenaCounted} Arena quests): an Arena quest does not make its monsters' carve or break tables count and does not open its map's gathering. Training and Event quests stay uncounted. This comes before the floor of the name below, which applies only to a piece that still has a material with no source.`,
+  `-- armor and decoration materials that had no source and now have one (${arenaNew.length}): material: Village / Hub (string) - the Arena quests that give it --`,
+  ...arenaNew.map(n => `${n}: ${levelText(ranks.regions.get(n))} - ${arenaWhy(n)}`),
+  "",
+  `-- pieces whose level the Arena quests changed (${nArena}): name: without them -> with them (before the floor of the name) --`,
+  ...[...arenaNotes.changed].map(([line, n]) => line + (n > 1 ? ` [${n} pieces]` : "")),
+  "",
+  `-- decorations whose level the Arena quests changed (${arenaNotes.decos.length}) --`,
+  ...arenaNotes.decos,
+  "",
+  "-- UNCERTAIN ARMOR: THE FLOOR OF THE NAME --",
+  "An armor piece that has a recipe and at least one material with no known source is uncertain: its materials alone do not say when it can be made. Decided by the owner on 2026-12-11: \"If we are uncertain, we can fallback to their suffix, set them to the minimal level for each rank.\" (\"R pieces are high rank. XR is G Rank\"; \"a lot of the time anything like Jaggi is Low Rank, Jaggi S is High rank, and Jaggi X is G Rank\"; but \"Some armors are not in Low Rank ... And then some armors are only G Rank\", so a base name proves nothing.) An uncertain piece is made when its sourced materials can all be got AND its name's floor is reached: a name ending \" S\" or \" R\" the first High Rank level (Village 6 or Hub 4); one ending \" X\", \" XR\" or \" Z\" the first G Rank level (Village 10 or G1); any other name the first Low Rank level (Village 1 or Hub 1), which only keeps the piece out with both tracks at None. No other suffix or prefix is read. A piece whose materials all have a source keeps its level; a piece with no recipe has none. Decorations are not touched: no decoration name has such a suffix.",
+  `uncertain pieces: ${floorNotes.uncertain}`,
+  ...["S", "R", "X", "XR", "Z", "other"].map(k => { const n = floorNotes.bySuffix.get(k) || [0, 0]; return `  ${k === "other" ? "any other name" : "ending " + k}: ${n[0]} uncertain, ${n[1]} changed`; }),
+  "",
+  `-- pieces whose level the floor changed (${nChanged}): name: from the materials alone -> with the floor --`,
+  ...[...floorNotes.changed].map(([line, n]) => line + (n > 1 ? ` [${n} pieces]` : "")),
   "",
   `-- decoration materials with no such source (${decoUnknown.size}); they do not hold a decoration back --`,
   ...[...decoUnknown].sort((x, y) => y[1] - x[1]).map(x => `${x[0]}: ${x[1]} recipes`),

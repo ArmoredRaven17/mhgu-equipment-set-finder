@@ -42,9 +42,31 @@
 //     (quests.json start.secret, from cQuestData.mStartType and the start
 //     table at main.data 0x174cb00), and not at all when there is none. No
 //     Low Rank quest has a random start, so no secret area counts at Low Rank.
-//   - Arena, Training and Event quests are not counted.
-//   - Combinations, shops and trades are not read here. A material with no source found does not hold a piece back; it
-//     is listed in the report.
+//   - An Arena quest's rewards (its reward rows and guaranteed items) count
+//     from the Hub level equal to the quest's own star level (2-7 stars,
+//     G1-G4); that the Arena opens with the Hub's stars was NOT read from
+//     the game. Rewards only: an Arena quest does not make its monsters'
+//     carve or break tables count, and does not open its map's gathering.
+//   - Training and Event quests are not counted.
+//   - Combinations, shops and trades are not read here, so some materials
+//     have no source found; they are listed in the report. Such a material
+//     does not hold a DECORATION back.
+//   - An armor piece that has a recipe and at least one material with no
+//     source found is UNCERTAIN: its materials alone do not say when it can
+//     be made. Decided by the owner on 2026-12-11: "If we are uncertain, we
+//     can fallback to their suffix, set them to the minimal level for each
+//     rank." ("R pieces are high rank. XR is G Rank"; "a lot of the time
+//     anything like Jaggi is Low Rank, Jaggi S is High rank, and Jaggi X is
+//     G Rank"; but "Some armors are not in Low Rank ... And then some armors
+//     are only G Rank", so a base name proves nothing.) An uncertain piece
+//     is made when its sourced materials can all be got AND the floor of its
+//     name is reached (floorOf): a name ending " S" or " R" the first High
+//     Rank level of either track (Village 6 or Hub 4), one ending " X",
+//     " XR" or " Z" the first G Rank level (Village 10 or G1), any other
+//     name the first Low Rank level (Village 1 or Hub 1: it only keeps the
+//     piece out with both tracks at None). No other suffix or prefix is
+//     read. A piece whose materials all have a source keeps the level they
+//     give, whatever its name; a piece with no recipe has no level at all.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -73,11 +95,43 @@ const FIRST = {
   "V|Low Rank": region(1, 0), "V|High Rank": region(6, 0), "V|G Rank": region(10, 0),
   "P|Low Rank": region(0, 1), "P|High Rank": region(0, 4), "P|G Rank": region(0, 8),
 };
+// The floor of an UNCERTAIN armor piece (see ASSUMPTIONS), from the end of
+// its name: the first level of the rank on either track.
+const floorRank = name => (/ (X|XR|Z)$/.test(name) ? "G Rank" : / (S|R)$/.test(name) ? "High Rank" : "Low Rank");
+export const floorOf = name => { const rank = floorRank(clean(name)); return any(FIRST["V|" + rank], FIRST["P|" + rank]); };
+// When an armor piece can be made. found = ofMaterials(its materials). A
+// piece with a recipe and a material with no source is uncertain: the floor
+// of its name is added to what its sourced materials say. Returns { a, plain
+// (the materials alone), uncertain }.
+export function pieceRegion(name, found, hasRecipe) {
+  const uncertain = !!hasRecipe && found.unknown.length > 0;
+  return { a: uncertain ? all(found.a, floorOf(name)) : found.a, plain: found.a, uncertain };
+}
+// names: the materials. A material with no source does not lower or raise
+// the answer; it is returned in unknown. Returns { a, unknown }; a is
+// NOWHERE-free: with nothing known it is ANYWHERE.
+export function materialsRegion(regions, names) {
+  let a = ANYWHERE;
+  const unknown = [];
+  for (const raw of names) {
+    const n = clean(raw), r = regions.get(n);
+    if (!r) { unknown.push(n); continue; }
+    a = all(a, r);
+  }
+  return { a, unknown };
+}
 const bandsOf = rank => Object.keys(FIRST).filter(b => b.endsWith("|" + rank));
 const at = (track, level) => (track === "V" ? region(level, 0) : region(0, level));
 const clean = s => String(s).replace(/\s+/g, " ").trim();
 
-export function buildRanks(dir) {
+// opts.noArena: leave the Arena quests out (the build report uses it to say
+// what counting them changed).
+// Of an Arena quest's rewards only its coins and tickets count: the other rows
+// (Well-done Steak, Voucher, Lifepowder...) are things made or bought elsewhere,
+// and an Arena row must not become their only, late, source.
+const arenaItem = n => /\b(Coin|Ticket)\b/.test(String(n));
+export function buildRanks(dir, opts) {
+  const arena = !(opts && opts.noArena);
   const json = f => JSON.parse(readFileSync(join(dir, f), "utf8"));
   const regions = new Map(), why = new Map();
   const add = (name, reg, src) => {
@@ -110,15 +164,28 @@ export function buildRanks(dir) {
   const seen = new Map();  // monster name -> { band: region }
   const maps = new Map();  // map name -> { band: region }
   const secrets = new Map(); // map name -> { band: region }: quests that can start in the map's secret area
-  let counted = 0;
+  const hubLevel = level => (level > 10 ? level - 3 : level); // G1-G4 are 11-14 in the bundle
+  let counted = 0, arenaCounted = 0;
   for (const q of json("quests.json")) {
     let track = TRACK[q.category];
     const rank = String(q.rank).replace(/^Village /, ""); // "Village Low Rank" is Low Rank
+    if (q.category === "Arena") {
+      // Rewards only, as a Hub quest of the quest's own level.
+      const level = hubLevel(q.level);
+      if (!arena || !RANKS.includes(rank) || !(level >= 1 && level <= GMAX)) continue;
+      arenaCounted++;
+      const reg = at("P", level);
+      for (const slot of q.rewards || []) {
+        for (const it of slot.items || []) if (arenaItem(it[0])) add(it[0], reg, `Arena quest ${q.title}`);
+        if (slot.guaranteed && arenaItem(slot.guaranteed[0])) add(slot.guaranteed[0], reg, `Arena quest ${q.title}`);
+      }
+      continue;
+    }
     if (!track || !RANKS.includes(rank)) continue;
     counted++;
     let reg;
     if (track === "S") { track = "P"; reg = FIRST[`P|${rank}`]; }       // a Special Permit quest
-    else reg = at(track, track === "P" && q.level > 10 ? q.level - 3 : q.level); // G1-G4 are 11-14 in the bundle
+    else reg = at(track, track === "P" ? hubLevel(q.level) : q.level);
     const band = `${track}|${rank}`;
     for (const slot of q.rewards || []) {
       for (const it of slot.items || []) add(it[0], reg, `quest ${q.title}`);
@@ -177,18 +244,6 @@ export function buildRanks(dir) {
     }
   }
 
-  // names: the materials. A material with no source does not hold the piece
-  // back. Returns { a, unknown }; a is NOWHERE-free: with nothing known it is
-  // ANYWHERE.
-  function ofMaterials(names) {
-    let a = ANYWHERE;
-    const unknown = [];
-    for (const raw of names) {
-      const n = clean(raw), r = regions.get(n);
-      if (!r) { unknown.push(n); continue; }
-      a = all(a, r);
-    }
-    return { a, unknown };
-  }
-  return { regions, why, ofMaterials, noQuest, smalls, quiet, closed, counted };
+  const ofMaterials = names => materialsRegion(regions, names);
+  return { regions, why, ofMaterials, noQuest, smalls, quiet, closed, counted, arenaCounted };
 }

@@ -1,8 +1,9 @@
 // test-engine.mjs — the checker on made-up tables and on the real data.
 //   node scripts/test-engine.mjs
 import { DATA, SSEngine, makeSkills, simulate, ok, done } from "./load.mjs";
+import { createRequire } from "node:module";
 
-import { region, encode, withTop } from "./ranks.mjs";
+import { region, encode, withTop, all, any, same, materialsRegion, pieceRegion, floorOf } from "./ranks.mjs";
 const A = (vm, gm) => encode(withTop(region(vm, gm))); // made from Village level vm or Hub level gm
 // ---- made-up tables: every rule in isolation --------------------------
 const T = {
@@ -79,6 +80,52 @@ const Q = o => Object.assign({ want: [], cls: 1, gender: 2, weaponSlots: 0, vill
   const u = { weapon: { slots: 0, decos: [] }, pieces: { head: P(2), chest: null, arms: null, waist: null, legs: null } };
   ok(SSEngine.verify(u, Q({ cls: 2 }), T).ok && !SSEngine.verify(u, Q({ cls: 2, port: 7 }), T).ok, "rank limit on a G piece");
 }
+{ // armor with no recipe (x: 1): left out only when the query says so; a pin is the hunter's choice
+  const Tx = Object.assign({}, T, { armor: Object.assign({}, T.armor, { head: { 1: Object.assign({}, T.armor.head[1], { x: 1 }) } }) });
+  const b = { weapon: { slots: 0, decos: [] }, pieces: { head: P(1), chest: P(1), arms: null, waist: null, legs: null } };
+  const v = (q, data) => SSEngine.verify(b, Q(q), data || Tx);
+  ok(v({}).ok && v({ uncraftable: true }).ok, "uncraftable armor passes when the option is on or not given");
+  const off = v({ uncraftable: false });
+  ok(!off.ok && off.fails.length === 1 && /cannot be made at the smithy/.test(off.fails[0]), "uncraftable armor fails with the option off");
+  ok(v({ uncraftable: false, pins: { head: 1 } }).ok, "a pinned uncraftable piece passes with the option off");
+  ok(!v({ uncraftable: false, pins: { chest: 1 } }).ok, "a pin on another part does not exempt it");
+  ok(v({ uncraftable: false }, T).ok, "the option off does not touch armor that has a recipe");
+}
+{ // uncertain armor: the floor of the name (ranks.mjs)
+  const known = new Map([["ore", region(2, 1)], ["hide", region(7, 5)], ["gem", region(0, 9)]]);
+  const made = (name, mats) => pieceRegion(name, materialsRegion(known, mats), mats.length > 0);
+  const open = (r, v, p) => p >= withTop(r)[v];
+  const LOW = any(region(1, 0), region(0, 1)), HIGH = any(region(6, 0), region(0, 4)), G = any(region(10, 0), region(0, 8));
+  ok(same(floorOf("Helm"), LOW) && same(floorOf("Helm S"), HIGH) && same(floorOf("Helm R"), HIGH) && same(floorOf("Helm X"), G) && same(floorOf("Helm XR"), G) && same(floorOf("Helm Z"), G), "the floors: base Low, S / R High, X / XR / Z G");
+  ok(same(floorOf("Helm U"), LOW) && same(floorOf("Helm GX"), LOW) && same(floorOf("Helm EX"), LOW) && same(floorOf("HelmS"), LOW) && same(floorOf("S Helm"), LOW) && same(floorOf("Helm s"), LOW), "no other suffix, and no prefix, is read");
+  // every material without a source
+  let m = made("Helm S", ["coin"]);
+  ok(m.uncertain && !open(m.a, 5, 3) && open(m.a, 6, 0) && open(m.a, 0, 4), "an uncertain S piece: Village 6 or Hub 4");
+  m = made("Helm R", ["coin", "ticket"]);
+  ok(m.uncertain && !open(m.a, 5, 3) && open(m.a, 6, 0) && open(m.a, 0, 4), "an uncertain R piece: Village 6 or Hub 4");
+  for (const name of ["Helm X", "Helm XR", "Helm Z"]) {
+    m = made(name, ["coin"]);
+    ok(m.uncertain && !open(m.a, 9, 7) && open(m.a, 10, 0) && open(m.a, 0, 8), `an uncertain ${name.slice(5)} piece: Village 10 or G1`);
+  }
+  m = made("Helm", ["coin"]);
+  ok(m.uncertain && !open(m.a, 0, 0) && open(m.a, 1, 0) && open(m.a, 0, 1), "an uncertain base piece: out only with both tracks at None");
+  ok(same(made("Helm GX", ["coin"]).a, LOW) && same(made("Helm U", ["coin"]).a, LOW), "an uncertain GX or U piece gets the base floor, no more");
+  // some materials sourced: both the materials and the floor must be met
+  m = made("Helm S", ["ore", "coin"]);
+  ok(same(m.plain, region(2, 1)) && same(m.a, HIGH), "an uncertain S piece of early materials: the floor decides");
+  m = made("Helm S", ["hide", "coin"]);
+  ok(same(m.a, region(7, 5)) && !open(m.a, 6, 4) && open(m.a, 7, 0), "an uncertain S piece of later materials keeps their level");
+  m = made("Helm X", ["hide", "gem", "coin"]);
+  ok(same(m.a, all(all(region(7, 5), region(0, 9)), G)) && !open(m.a, 10, 8) && open(m.a, 0, 9), "an uncertain X piece: the materials and the floor together");
+  // every material sourced: the name is not read
+  m = made("Helm X", ["ore"]);
+  ok(!m.uncertain && same(m.a, region(2, 1)) && open(m.a, 2, 0), "a fully sourced X piece keeps its materials' level");
+  m = made("Helm S", ["ore", "hide"]);
+  ok(!m.uncertain && same(m.a, all(region(2, 1), region(7, 5))), "a fully sourced S piece keeps its materials' level");
+  // no recipe: no level at all
+  m = made("Helm X", []);
+  ok(!m.uncertain && open(m.a, 0, 0), "a piece with no recipe has no floor");
+}
 
 { // the ladder's steps and the first total that gives each skill
   const one = pts => SSEngine.compute({ weapon: { slots: 0, decos: [] }, pieces: { head: { id: 1, decos: [] }, chest: null, arms: null, waist: null, legs: null } },
@@ -152,6 +199,19 @@ const tree = name => Number(Object.keys(DATA.skills.trees).find(t => DATA.skills
   for (const s of SSEngine.SLOTS) if (s !== "talisman") n += Object.keys(DATA.armor[s]).length;
   ok(n === 5677, `5677 armor pieces (${n})`);
   ok(Object.keys(DATA.decos).length === 242, "242 decorations");
+  {
+    // x marks armor with no recipe: those pieces and no others have no materials.
+    createRequire(import.meta.url)("../docs/data/materials.js");
+    const mats = globalThis.SS_MATERIALS;
+    let marked = 0, wrong = 0, open = 0;
+    for (const s of SSEngine.SLOTS) if (s !== "talisman") for (const [id, a] of Object.entries(DATA.armor[s])) {
+      if (a.x) marked++;
+      if (!!a.x !== !mats[s][id]) wrong++;
+      if (!a.x && parseInt(a.a[0], 13) === 0) open++;
+    }
+    ok(marked > 0 && wrong === 0, `the pieces marked uncraftable are those with no materials (${marked} marked, ${wrong} wrong)`);
+    ok(open === 0, `no piece with a recipe is open with both tracks at None (${open})`);
+  }
   ok(Object.keys(DATA.skills.steps).length === 204 && Object.keys(DATA.skills.names).length === 326, "204 ladder rows, 326 activated skills");
   ok(DATA.skills.STEP_AT.join() === "-20,-15,-10,10,15,20" && DATA.skills.MAX_ACTIVE === 20, "the game's steps and its 20 active skills");
   ok(DATA.skills.TORSO === 203 && DATA.skills.trees[203] === "Torso Up" && !DATA.skills.steps[203], "Torso Up is tree 203, with no ladder");

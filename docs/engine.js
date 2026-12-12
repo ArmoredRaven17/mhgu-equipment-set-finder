@@ -140,6 +140,8 @@
   //   gender: 1 Male | 2 Female, weaponSlots: 0-3,
   //   village: the Village level, 0 none | 1-10,
   //   port: the Hub level, 0 none | 1-7 | 8-11 = G1-G4,
+  //   uncraftable: false leaves out armor with no recipe (a piece marked x:
+  //     not made at the smithy); anything else, or no value, allows it,
   //   talismans: "none" | "slots" a stand-in for any talisman with that many slots |
   //     "one" also talismans with one skill | "two" any talisman a charm can give |
   //     "user" only the hunter's own, mine: [ids],
@@ -192,6 +194,8 @@
       // A talisman's made-when string is that of the charms that can give it
       // (talismans.js). The hunter's own talismans are theirs whatever the level.
       if (!(slot === "talisman" && query.talismans === "user") && !unlocked(a.a)) fails.push(`${a.n}: above the rank limit.`);
+      // Armor the smithy cannot make, when the query leaves it out (a pinned piece never gets here).
+      if (a.x && query.uncraftable === false) fails.push(`${a.n}: cannot be made at the smithy.`);
       if (query.owned && !(query.owned.armor[slot] || []).includes(p.id)) fails.push(`${a.n}: not owned.`);
     }
     for (const id of Object.keys(used))

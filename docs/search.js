@@ -39,6 +39,10 @@
   // its made-when string (build-data.mjs): per Village level 0..10, the least
   // Hub level (0..11) that unlocks it. query.village is the Village level,
   // query.port the Hub level (8-11 = G1-G4).
+  // A piece marked x has no recipe: it cannot be made at the smithy. Such
+  // pieces are searched unless query.uncraftable is false (a query without
+  // the option searches them). A pinned piece is the hunter's choice: neither
+  // the quest levels nor this option hold it back.
   const unlocked = (a, query) =>
     (query.port == null ? 11 : query.port) >= parseInt(a[query.village == null ? 10 : query.village], 13);
 
@@ -55,6 +59,7 @@
       if (!fits(a)) continue;
       if (excluded.has(`${slot}-${id}`)) continue;
       if (!unlocked(a.a, query)) continue;
+      if (a.x && query.uncraftable === false) continue;
       if (owned && !owned.has(id)) continue;
       out.push(id);
     }

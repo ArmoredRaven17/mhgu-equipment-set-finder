@@ -67,10 +67,18 @@ Plain JavaScript, no build step, served from `docs/`.
 
 - Quest-level limits (Village 1-10 stars, Hub 1-7 stars and G1-G4) are worked out per piece and decoration from the
   ROM bundle's quest, monster and gathering data by `scripts/ranks.mjs`. The assumptions are listed at the top of
-  that file and in the build report. A Special Permit quest counts from the first Hub level of its rank; Event,
-  Arena and Training quests are not counted. Materials with no source there (scraps, tickets, shop and trade items)
-  do not hold a piece back.
-- Armor with no recipe in the ROM bundle (46 pieces) is given to the hunter another way: it is searched at every quest level and its materials show as N/A.
+  that file and in the build report. A Special Permit quest counts from the first Hub level of its rank. An Arena
+  quest's rewards (coins, tickets) count from the Hub level equal to the quest's own star level; that the Arena
+  opens with the Hub's stars was not read from the game. Event and Training quests are not counted.
+- Some materials have no source there (scraps, village tickets, shop and trade items). An armor piece made from one
+  is uncertain, and falls back to its name: besides its sourced materials it needs the first High Rank level
+  (Village 6 stars or Hub 4 stars) if its name ends in S or R, the first G Rank level (Village 10 stars or G1) if
+  it ends in X, XR or Z, and otherwise the first Low Rank level (so it is not searched with both Village and Hub at
+  None). A piece whose materials all have a source keeps the level they give. Such a material does not hold a
+  decoration back. The build report lists every piece the rule moved.
+- Armor with no recipe in the ROM bundle (46 pieces) is given to the hunter another way: it is searched at every
+  quest level and its materials show as N/A. **Uncraftable armor** (Yes by default) set to No leaves those pieces
+  out of the search; a pinned one is still used.
 - Every piece is taken fully upgraded: the Soul and Soul X points of Deviant armor, which the game counts only from
   an upgrade level, are always counted.
 - A Soul skill is listed under its own name; the skills it is made of are not listed with it.
